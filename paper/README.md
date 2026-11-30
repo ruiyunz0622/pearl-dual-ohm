@@ -4,7 +4,7 @@ NeurIPS-format draft: *Accelerating Communication Rounds in Multiplayer Federate
 
 | File | Content |
 | --- | --- |
-| `main.tex` | Main text (7 pages before the references; limit set for this draft: 8) |
+| `main.tex` | Main text (ends on page 8, before the references; limit set for this draft: 8) |
 | `appendix.tex` | Full proofs, auxiliary results, experiment details |
 | `references.bib` | Bibliography. Entries other than the two source papers were written from memory and must be checked |
 | `figures/` | Copies of the figures from `experiments/alg2_numerics/figures` (branch `alg2-numerical-experiments`) with the in-figure titles cropped |
