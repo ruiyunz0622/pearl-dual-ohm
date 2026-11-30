@@ -1,0 +1,40 @@
+% neurips_standin.sty
+% NOT the official NeurIPS style file. A minimal stand-in that reproduces the
+% NeurIPS page geometry and type sizes (5.5in x 9in text block, 10pt Times,
+% 11pt leading) so that page counts are meaningful while the official
+% neurips_2026.sty is not in the project. main.tex automatically uses the
+% official file instead as soon as neurips_2026.sty is placed next to it.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{neurips_standin}[2026/11/30 stand-in for the NeurIPS style]
+\RequirePackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in,headheight=12pt,headsep=25pt,footskip=30pt]{geometry}
+\RequirePackage{times}
+\RequirePackage[numbers,compress]{natbib}
+\RequirePackage{lineno}
+\renewcommand{\normalsize}{\@setfontsize\normalsize\@xpt\@xipt
+  \abovedisplayskip 7\p@ \@plus 2\p@ \@minus 5\p@
+  \abovedisplayshortskip \z@ \@plus 3\p@
+  \belowdisplayskip \abovedisplayskip
+  \belowdisplayshortskip 4\p@ \@plus 3\p@ \@minus 3\p@}
+\normalsize
+\renewcommand{\small}{\@setfontsize\small\@ixpt\@xpt}
+\renewcommand{\footnotesize}{\@setfontsize\footnotesize\@ixpt\@xpt}
+\renewcommand{\large}{\@setfontsize\large\@xiipt{14}}
+\renewcommand{\Large}{\@setfontsize\Large\@xivpt{16}}
+\renewcommand{\LARGE}{\@setfontsize\LARGE\@xviipt{20}}
+\setlength{\parindent}{\z@}
+\setlength{\parskip}{5.5\p@}
+\setlength{\topsep}{4\p@ \@plus 1\p@ \@minus 2\p@}
+\setlength{\itemsep}{2\p@ \@plus 1\p@ \@minus 0.5\p@}
+\renewcommand{\section}{\@startsection{section}{1}{\z@}{-2.0ex \@plus -0.5ex \@minus -0.2ex}{1.5ex \@plus 0.3ex \@minus 0.2ex}{\large\bf\raggedright}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}{-1.8ex \@plus -0.5ex \@minus -0.2ex}{0.8ex \@plus 0.2ex}{\normalsize\bf\raggedright}}
+\renewcommand{\paragraph}{\@startsection{paragraph}{4}{\z@}{1.5ex \@plus 0.5ex \@minus 0.2ex}{-1em}{\normalsize\bf}}
+\renewcommand{\@maketitle}{\vbox{\hsize\textwidth\linewidth\hsize
+  \vskip 0.1in \hrule height 4\p@ \vskip 0.25in \vskip -\parskip
+  \centering{\LARGE\bf \@title\par}
+  \vskip 0.29in \vskip -\parskip \hrule height 1\p@ \vskip 0.09in
+  \begin{tabular}[t]{c}\bf\rule{\z@}{24\p@}Anonymous Author(s)\\ Affiliation\\ Address\\ \texttt{email}\end{tabular}
+  \vskip 0.3in \@minus 0.1in}}
+\renewenvironment{abstract}{\vskip 0.075in\centerline{\large\bf Abstract}\vspace{0.5ex}\begin{quote}}{\par\end{quote}\vskip 1ex}
+\pagestyle{plain}
+\AtBeginDocument{\linenumbers}
+\endinput

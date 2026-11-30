@@ -1,0 +1,251 @@
+% Appendix of the paper. Input from main.tex.
+
+\section{Proofs for Section~\ref{sec:theory}}
+\label{app:proofs}
+
+Throughout, $\ip{\cdot}{\cdot}$ is the Euclidean inner product, and for symmetric matrices $A\preceq B$ means $\ip{v}{Av}\le\ip{v}{Bv}$ for all $v$. Under Assumption~\ref{ass:B1} the own-gradient of player $i$ is
+\begin{equation}\label{eq:owngrad}
+\nabla_{x^i}f_i(y^i;z^{-i})=A_iy^i+g_i(z^{-i}),
+\end{equation}
+because $A_i$ is symmetric and $h_i$ does not depend on $x^i$. In particular $F_i(s)=A_is^i+g_i(s^{-i})$.
+
+\subsection{Proof of Lemma~\ref{lem:formula}}
+
+Fix $s$ and a player $i$. Subtracting the expression for $F_i(s)$ from \eqref{eq:owngrad} with $z^{-i}=s^{-i}$,
+\begin{equation}\label{eq:frozen}
+\nabla_{x^i}f_i(y^i;s^{-i})=F_i(s)+A_i(y^i-s^i).
+\end{equation}
+The term $g_i(s^{-i})$ cancels; this is where the opponents being frozen at $s^{-i}$ is used. Let $w^i_j=y^i_j-s^i$, so $w^i_0=0$. Subtracting $s^i$ from \eqref{eq:round} and inserting \eqref{eq:frozen},
+\[
+w^i_{j+1}=(I-\alpha A_i)\,w^i_j-\alpha F_i(s).
+\]
+We claim $w^i_j=-\alpha\sum_{t=0}^{j-1}(I-\alpha A_i)^tF_i(s)$ for $j=0,\dots,\tau$. For $j=0$ the sum is empty. If the claim holds for $j$, then
+\[
+w^i_{j+1}=-\alpha\sum_{t=0}^{j-1}(I-\alpha A_i)^{t+1}F_i(s)-\alpha F_i(s)=-\alpha\sum_{t=0}^{j}(I-\alpha A_i)^{t}F_i(s).
+\]
+Since $I-\alpha D$ is block diagonal with blocks $I-\alpha A_i$, block $i$ of $\St F(s)$ is $\sum_{t=0}^{\tau-1}(I-\alpha A_i)^tF_i(s)$. Taking $j=\tau$ and stacking the players gives $\cP(s)-s=w_\tau=-\alpha\St F(s)$. \qed
+
+Only the form \eqref{eq:owngrad} with a fixed symmetric $A_i$ was used; neither a step-size condition, nor Assumption~\ref{ass:B2}, nor positive semidefiniteness of $A_i$.
+
+\subsection{Facts about \texorpdfstring{$\St$}{S\_tau}}
+
+\begin{fact}[Spectral form]\label{fact:spec}
+Under Assumption~\ref{ass:B1}, $\St$ is symmetric, and there is an orthonormal basis $q_1,\dots,q_d$ with $Dq_k=\lambda_kq_k$, $\lambda_k\in[0,\Lmax]$, and $\St q_k=\varphi(\lambda_k)q_k$, where $\varphi(\lambda)=\sum_{j=0}^{\tau-1}(1-\alpha\lambda)^j$.
+\end{fact}
+\begin{proof}
+$D$ is symmetric positive semidefinite with eigenvalues those of its blocks, hence in $[0,\Lmax]$; take an orthonormal eigenbasis. Then $(I-\alpha D)^jq_k=(1-\alpha\lambda_k)^jq_k$, and summing over $j$ gives the claim. A matrix with an orthonormal eigenbasis and real eigenvalues is symmetric.
+\end{proof}
+
+Consequently, if $m\le\varphi(\lambda_k)\le M$ for all $k$ with $m\ge0$, then for every $v$
+\begin{equation}\label{eq:sandwich}
+m\norm{v}^2\le\ip{v}{\St v}\le M\norm{v}^2,\qquad m\norm{v}\le\norm{\St v}\le M\norm{v}.
+\end{equation}
+
+\begin{fact}\label{fact:one}
+Under Assumption~\ref{ass:B1}, if $\alpha\Lmax\le1$ then $I\preceq\St\preceq\tau I$. In particular $\St$ and $\St^{-1}$ are symmetric positive definite and $\wnorm{\cdot}$ is a norm.
+\end{fact}
+\begin{proof}
+For each $k$, $0\le1-\alpha\lambda_k\le1$, so each of the $\tau$ terms of $\varphi(\lambda_k)$ lies in $[0,1]$ and the term $j=0$ equals $1$. Hence $1\le\varphi(\lambda_k)\le\tau$; apply \eqref{eq:sandwich}.
+\end{proof}
+
+\begin{fact}\label{fact:half}
+Under Assumption~\ref{ass:B1}, if $\alpha\tau\Lmax\le1$ then $\frac\tau2I\preceq\St\preceq\tau I$.
+\end{fact}
+\begin{proof}
+The upper bound is Fact~\ref{fact:one}. For the lower bound let $x=\alpha\lambda_k\in[0,1/\tau]$. By Bernoulli's inequality $(1-x)^j\ge1-jx$,
+\[
+\varphi(\lambda_k)\ge\sum_{j=0}^{\tau-1}(1-jx)=\tau-x\,\frac{\tau(\tau-1)}2\ge\tau-\frac{\tau-1}2=\frac{\tau+1}2\ge\frac\tau2 .\qedhere
+\]
+\end{proof}
+
+\begin{fact}\label{fact:Lmax}
+Under Assumptions~\ref{ass:B1} and~\ref{ass:B2}, $\Lmax\le\ell$.
+\end{fact}
+\begin{proof}
+By Assumption~\ref{ass:B2} and the Cauchy--Schwarz inequality, $\frac1\ell\norm{F(x)-F(y)}^2\le\norm{F(x)-F(y)}\norm{x-y}$, so $F$ is $\ell$-Lipschitz. Fix $i$, let $u$ be a unit eigenvector of $A_i$ for $\lambda_{\max}(A_i)$, let $y$ be any point and let $x$ equal $y$ except $x^i=y^i+u$. By \eqref{eq:owngrad}, $F_i(x)-F_i(y)=A_iu$, so $\lambda_{\max}(A_i)=\norm{A_iu}\le\norm{F(x)-F(y)}\le\ell\norm{x-y}=\ell$.
+\end{proof}
+
+\subsection{Proofs of Propositions~\ref{prop:one}--\ref{prop:three}}
+
+\begin{proof}[Proof of Proposition~\ref{prop:one}]
+By Lemma~\ref{lem:formula}, $\cP(s)=s$ is equivalent to $\alpha\St F(s)=0$, and $\St$ is invertible by Fact~\ref{fact:one}.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:two}]
+We first check that $\wnorm{\cdot}$ is available, that is $\alpha\Lmax\le1$ (Fact~\ref{fact:one}). For $\tau=1$, $S_1=I$ and nothing is needed. For $\tau\ge2$, Fact~\ref{fact:Lmax} gives $\alpha\Lmax\le\alpha\ell\le2/\tau\le1$.
+
+Write $\Delta=s-s'$ and $\Phi=F(s)-F(s')$. By Lemma~\ref{lem:formula}, $\cP(s)-\cP(s')=\Delta-\alpha\St\Phi$. Expanding, and using the symmetry of $\St$ in the form $\ip{\St\Phi}{\St^{-1}\Delta}=\ip{\Phi}{\Delta}$,
+\begin{equation}\label{eq:identity}
+\wnorm{\cP(s)-\cP(s')}^2=\wnorm{\Delta}^2-2\alpha\ip{\Delta}{\Phi}+\alpha^2\ip{\Phi}{\St\Phi}.
+\end{equation}
+This is an identity. By Fact~\ref{fact:one}, $\ip{\Phi}{\St\Phi}\le\tau\norm{\Phi}^2$, and by Assumption~\ref{ass:B2}, $\norm{\Phi}^2\le\ell\ip{\Delta}{\Phi}$. Hence $\alpha^2\ip{\Phi}{\St\Phi}\le\alpha^2\tau\ell\ip{\Delta}{\Phi}$, and inserting this into \eqref{eq:identity} gives \eqref{eq:seven}. Finally $\ip{\Delta}{\Phi}\ge\frac1\ell\norm{\Phi}^2\ge0$ and $2-\alpha\tau\ell\ge0$, so the subtracted term is nonnegative.
+\end{proof}
+
+Combining \eqref{eq:seven} once more with Assumption~\ref{ass:B2} gives the form used below:
+\begin{equation}\label{eq:descent}
+\wnorm{\cP(s)-\cP(s')}^2\le\wnorm{s-s'}^2-c\,\norm{F(s)-F(s')}^2,\qquad c=\frac{\alpha(2-\alpha\tau\ell)}\ell .
+\end{equation}
+
+\begin{proof}[Proof of Proposition~\ref{prop:three}]
+The matrix inequality is Fact~\ref{fact:half}. By Lemma~\ref{lem:formula}, $s-\cP(s)=\alpha\St F(s)$; the second chain of \eqref{eq:sandwich} with $m=\tau/2$, $M=\tau$ gives the first claim. For the second, $\wnorm{s-\cP(s)}^2=\ip{\alpha\St F(s)}{\St^{-1}\alpha\St F(s)}=\alpha^2\ip{F(s)}{\St F(s)}$, and the first chain of \eqref{eq:sandwich} applies.
+\end{proof}
+
+In the eigenbasis of Fact~\ref{fact:spec}, $\wnorm{v}^2=\sum_kc_k^2/\varphi(\lambda_k)$ for $v=\sum_kc_kq_k$, so under $\alpha\tau\Lmax\le1$
+\begin{equation}\label{eq:normequiv}
+\frac1\tau\norm{v}^2\le\wnorm{v}^2\le\frac2\tau\norm{v}^2 .
+\end{equation}
+
+\subsection{Proof of Theorem~\ref{thm:A}}
+
+Since $\alpha\tau\ell\le1$, Fact~\ref{fact:Lmax} gives $\alpha\tau\Lmax\le1$ and all previous results apply; $\cP(\xs)=\xs$ by Proposition~\ref{prop:one}, and $c\ge\alpha/\ell$.
+
+\emph{Step 1 (summability).} Apply \eqref{eq:descent} with $s=s_p$, $s'=\xs$: $c\norm{F(s_p)}^2\le\wnorm{s_p-\xs}^2-\wnorm{s_{p+1}-\xs}^2$. Summing over $p=0,\dots,R$ and telescoping, $c\sum_{p=0}^R\norm{F(s_p)}^2\le E_0$.
+
+\emph{Step 2 (step lengths do not increase).} Let $q_p=\wnorm{s_p-s_{p+1}}$. By Proposition~\ref{prop:two}, $q_{p+1}=\wnorm{\cP(s_p)-\cP(s_{p+1})}\le q_p$.
+
+\emph{Step 3 (last below average).} By Step 2, $q_R^2\le\frac1{R+1}\sum_{p=0}^Rq_p^2$. Using the lower bound of Proposition~\ref{prop:three} at $s_R$, the upper bound at each $s_p$, and Step 1,
+\[
+\norm{F(s_R)}^2\le\frac2{\alpha^2\tau}q_R^2\le\frac2{\alpha^2\tau(R+1)}\sum_{p=0}^Rq_p^2\le\frac2{R+1}\sum_{p=0}^R\norm{F(s_p)}^2\le\frac{2E_0}{c\,(R+1)} .
+\]
+\emph{Step 4.} $E_0\le\frac2\tau e_0^2$ by \eqref{eq:normequiv} and $c\ge\alpha/\ell$ give the second bound. \qed
+
+\subsection{Proof of Theorem~\ref{thm:B}}
+
+\emph{Step 1 (coordinates).} Let $M=\St^{1/2}$ be the symmetric positive definite square root, so that $\norm{M^{-1}v}=\wnorm{v}$ for all $v$, and define $T(z)=M^{-1}\cP(Mz)$.
+
+\emph{Step 2 ($T$ is nonexpansive with a fixed point).} By Step 1 and Proposition~\ref{prop:two},
+$\norm{T(z)-T(z')}=\wnorm{\cP(Mz)-\cP(Mz')}\le\wnorm{Mz-Mz'}=\norm{z-z'}$. With $z^\star=M^{-1}\xs$, $T(z^\star)=M^{-1}\cP(\xs)=z^\star$.
+
+\emph{Step 3 (Algorithm~\ref{alg:two} is Dual-OHM for $T$).} Stacking line 5 of Algorithm~\ref{alg:two} over the players gives $s_{p+1}=s_p+\frac{N-p-1}{N-p}[\cP(s_p)-\cP(s_{p-1})]$ with $\cP(s_{-1}):=s_0$. Put $z_p=M^{-1}s_p$ and multiply by $M^{-1}$; since $M^{-1}\cP(s_p)=T(z_p)$, this is \eqref{eq:dualohm} for $T$ with the same horizon $N=R+1$, the same convention $T(z_{-1})=z_0$ and the same index range.
+
+\emph{Step 4.} Since $N\ge2$, Proposition~\ref{prop:dualohm} gives $\norm{z_{N-1}-T(z_{N-1})}^2\le4\norm{z_0-z^\star}^2/N^2=4E_0/N^2$, and the left side equals $\wnorm{s_R-\cP(s_R)}^2$.
+
+\emph{Step 5.} By Proposition~\ref{prop:three}, $\norm{F(s_R)}^2\le\frac2{\alpha^2\tau}\wnorm{s_R-\cP(s_R)}^2\le\frac{8E_0}{\alpha^2\tau N^2}$, and $E_0\le\frac2\tau e_0^2$. For $\tau=1$, $S_1=I$, both changes of norm are equalities and the bound is $4e_0^2/(\alpha^2N^2)$. \qed
+
+\section{Proofs for Section~\ref{sec:lower}}
+\label{app:lower}
+
+Let $J=\begin{psmallmatrix}0&1\\-1&0\end{psmallmatrix}$, so $H=aI+bJ$, $\ip{x}{Jx}=0$ and $J^\top J=I$. Hence for every $x\in\R^2$
+\begin{equation}\label{eq:Hident}
+\ip{Hx}{x}=a\norm{x}^2,\qquad\norm{Hx}^2=(a^2+b^2)\norm{x}^2 .
+\end{equation}
+
+\begin{proof}[Proof of Lemma~\ref{lem:example}]
+$f_1$ has the form of Assumption~\ref{ass:B1} with $A_1=a$, $g_1(v)=bv$, and $f_2$ with $A_2=a$, $g_2(u)=-bu$. Since $F$ is linear, \eqref{eq:Hident} applied to $x-y$ gives $\ip{F(x)-F(y)}{x-y}=a\norm{x-y}^2=\frac a{a^2+b^2}\norm{F(x)-F(y)}^2$, which is Assumption~\ref{ass:B2} with equality, and strong monotonicity with $\mu=a$. By \eqref{eq:Hident}, $F(x)=0$ only for $x=0$. For the converse, $a^2+b^2=\ell^2t^2+\ell^2t(1-t)=\ell^2t=a\ell$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:exact}]
+Here $D=aI$, so $\alpha\St=\beta I$ and, by Lemma~\ref{lem:formula}, $\cP(s)=s-\beta Hs$. By Fact~\ref{fact:Lmax}, $a\le\ell$, so $0\le\alpha a\le1/\tau$, every term $(1-\alpha a)^j$ lies in $[0,1]$ and the first equals $1$; hence $\alpha\le\beta\le\alpha\tau\le1/\ell$. By \eqref{eq:Hident} and $a^2+b^2=a\ell$,
+\[
+\norm{s-\beta Hs}^2=\big(1-2\beta a+\beta^2a\ell\big)\norm{s}^2=\rho\norm{s}^2,
+\]
+so $\norm{s_R}^2=\rho^Re_0^2$ and $\norm{F(s_R)}^2=(a^2+b^2)\norm{s_R}^2=a\ell\rho^Re_0^2$. Finally $\psi(\beta)=\beta(2-\beta\ell)$ is increasing on $(0,1/\ell]$ with $\psi(1/\ell)=1/\ell$, so $\rho=1-a\psi(\beta)\ge1-a/\ell$ with equality only at $\beta=1/\ell$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:C}]
+$G_R$ is the member $t=1/(R+1)$ of Lemma~\ref{lem:example}. By Proposition~\ref{prop:exact} and $\rho\ge1-t\ge0$,
+$\norm{F(s_R)}^2=a\ell\rho^Re_0^2\ge\ell^2t(1-t)^Re_0^2=\frac{\ell^2e_0^2}{R+1}\big(\frac R{R+1}\big)^R$. From $\ln(1+x)\le x$, $(1+\frac1R)^R\le e$, so $(\frac R{R+1})^R\ge1/e$.
+\end{proof}
+
+The value $t=1/(R+1)$ maximizes $t\mapsto t(1-t)^R$ on $[0,1]$, so $G_R$ is the hardest member of the family for budget $R$.
+
+\begin{proof}[Proof of Corollary~\ref{cor:ratio}]
+Theorem~\ref{thm:B} at $\alpha\tau=1/\ell$ gives $\norm{F(s_R^{\mathrm{Alg.\,2}})}^2\le16\ell^2e_0^2/(R+1)^2$ ($4\ell^2e_0^2/(R+1)^2$ for $\tau=1$). Divide by the bound of Theorem~\ref{thm:C}. The ratio is below $1$ when $R+1>16e\approx43.49$, respectively $R+1>4e\approx10.87$.
+\end{proof}
+
+\section{Two auxiliary results used in the experiments}
+
+\subsection{The exact cocoercivity constant of an affine game}
+
+\begin{proposition}\label{prop:ell}
+Let $F(x)=Hx+h$, and let $S=\frac12(H+H^\top)$, $K=\frac12(H-H^\top)$. If $S$ is positive definite, the smallest constant for which Assumption~\ref{ass:B2} holds is $\ell=\lambda_{\max}(S+K^\top S^{-1}K)$. If $H$ is symmetric positive semidefinite, it is $\ell=\lambda_{\max}(H)$.
+\end{proposition}
+\begin{proof}
+With $z=x-y$, Assumption~\ref{ass:B2} reads $\ip{Hz}{z}\ge\frac1\ell\norm{Hz}^2$ for all $z$. Since $\ip{Kz}{z}=0$, this is $H^\top H\preceq\ell S$. If $S\succ0$, put $X=HS^{-1/2}$; the condition is $X^\top X\preceq\ell I$, so the smallest $\ell$ is $\lambda_{\max}(X^\top X)=\lambda_{\max}(XX^\top)=\lambda_{\max}(HS^{-1}H^\top)$, and $HS^{-1}H^\top=(S+K)S^{-1}(S-K)=S-KS^{-1}K=S+K^\top S^{-1}K$. If $K=0$ the condition is $H^2\preceq\ell H$, that is $\lambda_k^2\le\ell\lambda_k$ for every eigenvalue.
+\end{proof}
+
+For \eqref{eq:example}, $S=aI$ and $K=bJ$ give $a+b^2/a$, in agreement with Lemma~\ref{lem:example}. The constant $\ell=L^2/\mu$ used in \citep{yoon2025multiplayer} is an upper bound on this value; on the quadratic games of Section~\ref{sec:exp} it is about $9\%$ larger.
+
+\subsection{Algorithm~\ref{alg:two} on the rotation game in closed form}
+\label{app:closed}
+
+\begin{proposition}\label{prop:closed}
+If $\cP(s)=Ms$ is linear, Algorithm~\ref{alg:two} returns $s_R=\frac1N\sum_{k=0}^{N-1}M^ks_0$. On the game \eqref{eq:example}, with $\beta$ as in Proposition~\ref{prop:exact} and the complex number $\zeta=1-\beta(a-\mathrm{i}b)$,
+\[
+\norm{F(s_R)}^2=\frac{|1-\zeta^N|^2}{\beta^2N^2}\,e_0^2 .
+\]
+\end{proposition}
+\begin{proof}
+Let $\delta_p=s_{p+1}-s_p$. The recursion gives $\delta_0=a_0(M-I)s_0$ and $\delta_p=a_pM\delta_{p-1}$ with $a_p=\frac{N-p-1}{N-p}$, so $\delta_p=\big(\prod_{k=0}^pa_k\big)M^p(M-I)s_0=\frac{N-p-1}NM^p(M-I)s_0$. Summing,
+\[
+s_{N-1}-s_0=\frac1N\sum_{p=0}^{N-2}(N-p-1)\big(M^{p+1}-M^p\big)s_0=\frac1N\Big(\sum_{k=1}^{N-1}M^k-(N-1)I\Big)s_0,
+\]
+which is the first claim. On \eqref{eq:example}, $M=I-\beta H$, so $\beta Hs_R=\frac1N(I-M)\sum_{k<N}M^ks_0=\frac1N(I-M^N)s_0$. Identifying $(u,v)$ with $u+\mathrm{i}v$, $H$ is multiplication by $a-\mathrm{i}b$ and $M$ is multiplication by $\zeta$.
+\end{proof}
+
+Since $|\zeta|^2=\rho<1$, $|1-\zeta^N|\le2$, consistent with the constant $4$ in Theorem~\ref{thm:B} for $\tau=1$; the argument of $\zeta^N$ rotates with $R$, which explains the oscillations in Figure~\ref{fig:e1}; and on a fixed game $\zeta^N\to0$, so $\norm{F(s_R)}^2(\beta\ell)^2(R+1)^2/(\ell^2e_0^2)\to1$. The closed form agrees with the round-by-round simulation to relative error $4.8\times10^{-11}$ in all runs.
+
+\section{Details of the experiments}
+\label{app:exp}
+
+\paragraph{Common protocol.} Both methods use $\alpha=1/(\tau\ell)$ with the exact $\ell$ of Proposition~\ref{prop:ell}; no tuning. A round is implemented literally as $\tau$ local gradient steps with the opponents frozen; for affine games the per-player loop and the stacked update $y\leftarrow y-\alpha(Dy+c)$, $c=(H-D)s+h$, are the same computation and were checked to agree (relative difference $6.8\times10^{-15}$). Arithmetic is double precision and all seeds are fixed. The full experiment suite runs in about three minutes on a laptop CPU.
+
+\begin{table}[h]
+\caption{Numerical checks of the theory on a random three-player game (block sizes $2,3,4$; $A_i$ with eigenvalues in $[0.2,1]$, skew coupling; $\mu=0.2$, $L=4.29$, $\Lmax=1$, $\ell=60.96$), $\tau\in\{1,2,5,20\}$.}
+\label{tab:e0}
+\centering\small
+\begin{tabular}{p{0.30\linewidth}p{0.36\linewidth}p{0.24\linewidth}}
+\toprule
+Statement & Test & Result\\
+\midrule
+Lemma~\ref{lem:formula} & $\tau$ simulated local steps vs.\ $s-\alpha\St F(s)$; 4 step sizes, 200 points each & max.\ rel.\ error $3.1\times10^{-14}$\\
+Lemma~\ref{lem:formula}, nonlinear $g_i$ & coupling replaced by $O\tanh(x)$ & $3.9\times10^{-14}$\\
+Proposition~\ref{prop:two} and \eqref{eq:seven} & $\alpha\tau\ell\in\{1,2\}$, 3000 random pairs & max.\ ratio $0.9983$; min.\ slack in \eqref{eq:seven} $+7.5\times10^{-4}$\\
+Proposition~\ref{prop:three} & 2000 random points & ratio in $[0.651,1.000]$\\
+Theorem~\ref{thm:A} & 5 games, 3 values of $\tau$, 2 step sizes, 10 budgets & value/bound $\le0.044$\\
+Theorem~\ref{thm:B} & same & value/bound $\le0.274$\\
+Proposition~\ref{prop:ell} & $\norm{Hz}^2/\ip{z}{Hz}$ over $2\times10^5$ random directions and at the extremal direction & max.\ $57.16\le60.96$; attained at the extremal direction\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+One of the step sizes in the first row is $\alpha=1.9/\Lmax$, which violates every step-size condition; the formula still holds, as Lemma~\ref{lem:formula} states. At the inadmissible step $\alpha\tau\ell=3$ the ratio in Proposition~\ref{prop:two} reaches $1.003$, so the step-size condition there is not superfluous.
+
+\paragraph{Rotation games (Figures~\ref{fig:e1} and~\ref{fig:e2}, Table~\ref{tab:e2}).} $\ell=1$, $e_0=1$. For Figure~\ref{fig:e1}, $R$ ranges over $45$ log-spaced integers in $[1,10^4]$; repeating the runs from a random starting direction changes the values by at most $4.6\times10^{-11}$ in relative terms, as Proposition~\ref{prop:exact} predicts. For the fixed games, $R$ ranges up to $20\,\ell/\mu$; the end points of the observed windows in Table~\ref{tab:e2} were located with the closed forms of Propositions~\ref{prop:exact} and~\ref{prop:closed} over all integers and then confirmed by simulation at the two budgets on each side of each end point.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.92\linewidth]{e2_fixed_game_window.png}
+\caption{Fixed rotation game, $\tau=1$. Shaded: budgets guaranteed by \eqref{eq:window}. Dotted lines: observed window in which Algorithm~\ref{alg:two} is better.}
+\label{fig:e2}
+\end{figure}
+
+\paragraph{Quadratic game of \citet{yoon2025multiplayer} (Figure~\ref{fig:e3b}).} $f_i=\frac12\ip{x^i}{A_ix^i}+\sum_{j\ne i}\ip{x^i}{B_{ij}x^j}+\ip{a_i}{x^i}$ with $n=5$, $d_i=10$, each matrix an average of $100$ random terms, eigenvalues of the terms of $A_i$ in $[0.01,1]$, those of $B_{ij}$ ($i<j$) in $[0,L_B]$, and $B_{ji}=-B_{ij}^\top$. The own-gradient is $A_ix^i+(\sum_{j\ne i}B_{ij}x^j+a_i)$, so Assumption~\ref{ass:B1} holds. The coupling is skew, so the symmetric part of $H$ is $\blockdiag(A_i)\succ0$; Proposition~\ref{prop:ell} gives a finite $\ell$ (Assumption~\ref{ass:B2}) and $H$ is invertible (Assumption~\ref{ass:B3}). Medians over $10$ seeds: $\mu=0.442$ for all three settings; $L=1.68,\ 15.97,\ 159.6$; exact $\ell=5.78,\ 527.6,\ 52707$. Table~\ref{tab:e3b} lists the values behind Figure~\ref{fig:e3b}. The largest value-to-bound ratios are $0.048$ for Theorem~\ref{thm:A} and $0.80$ for Theorem~\ref{thm:B}. For $L_B\in\{10,100\}$ the results for $\tau=5,20$ differ from $\tau=1$ by less than $1\%$, and for $L_B=1$ by about $10\%$.
+
+\begin{table}[h]
+\caption{Quadratic game, $\tau=1$: median of $y=\norm{F(s_R)}^2/(\ell^2e_0^2)$ over $10$ seeds. ``$\approx0$'': at the floating-point floor.}
+\label{tab:e3b}
+\centering\small
+\begin{tabular}{rcccccc}
+\toprule
+& \multicolumn{2}{c}{$L_B=1$} & \multicolumn{2}{c}{$L_B=10$} & \multicolumn{2}{c}{$L_B=100$}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+$R$ & PEARL & Alg.~\ref{alg:two} & PEARL & Alg.~\ref{alg:two} & PEARL & Alg.~\ref{alg:two}\\
+\midrule
+$10$ & $1.3\times10^{-2}$ & $1.1\times10^{-2}$ & $3.58\times10^{-4}$ & $3.57\times10^{-4}$ & $3.62\times10^{-6}$ & $3.62\times10^{-6}$\\
+$100$ & $1.6\times10^{-6}$ & $9.8\times10^{-5}$ & $3.26\times10^{-4}$ & $1.64\times10^{-4}$ & $3.62\times10^{-6}$ & $3.59\times10^{-6}$\\
+$1000$ & $\approx0$ & $1.0\times10^{-6}$ & $1.26\times10^{-4}$ & $1.08\times10^{-6}$ & $3.58\times10^{-6}$ & $1.75\times10^{-6}$\\
+$5000$ & $\approx0$ & $4.0\times10^{-8}$ & $1.93\times10^{-6}$ & $4.00\times10^{-8}$ & $3.43\times10^{-6}$ & $1.11\times10^{-7}$\\
+$10000$ & $\approx0$ & $1.0\times10^{-8}$ & $1.01\times10^{-8}$ & $1.00\times10^{-8}$ & $3.26\times10^{-6}$ & $1.35\times10^{-8}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Finite-sum cocoercive operator of \citet{yoon2026direct} (Figure~\ref{fig:e3c}).} $F(x)=Hx$, where the leading $199\times199$ block of $H\in\R^{200\times200}$ is $\frac1{200}\sum_{i=1}^{200}q_iq_i^\top$ with $q_i$ uniform on the unit sphere and the rest is zero; $s_0\sim10\cdot\mathcal N(0,I)$. We split the coordinates evenly among four players and take $f_i=\frac12\ip{x^i}{H_{ii}x^i}+\sum_{j\ne i}\ip{x^i}{H_{ij}x^j}$, whose own-gradient is $(Hx)^i$. $H_{ii}$ is a principal block of a symmetric positive semidefinite matrix (Assumption~\ref{ass:B1}); $\ell=\lambda_{\max}(H)\approx0.019$ by Proposition~\ref{prop:ell} (Assumption~\ref{ass:B2}); the equilibria form the null space of $H$ (Assumption~\ref{ass:B3}), and $e_0$ is the distance from $s_0$ to it, which gives the tightest bounds. The smallest nonzero eigenvalue is of order $10^{-7}$. The largest value-to-bound ratios are $0.0017$ (Theorem~\ref{thm:A}) and $0.25$ (Theorem~\ref{thm:B}). The slopes quoted in Section~\ref{sec:exp} are least-squares fits on the log-log plot, not derived quantities.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{e3c_finite_sum_cocoercive.png}
+\caption{Finite-sum cocoercive operator of \citet{yoon2026direct} read as a four-player game ($\mu=0$); median and range over $10$ seeds.}
+\label{fig:e3c}
+\end{figure}
