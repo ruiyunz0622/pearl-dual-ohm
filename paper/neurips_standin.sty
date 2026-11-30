@@ -6,6 +6,9 @@
 % official file instead as soon as neurips_2026.sty is placed next to it.
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{neurips_standin}[2026/11/30 stand-in for the NeurIPS style]
+\newif\if@standinpreprint\@standinpreprintfalse
+\DeclareOption{preprint}{\@standinpreprinttrue}
+\ProcessOptions\relax
 \RequirePackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in,headheight=12pt,headsep=25pt,footskip=30pt]{geometry}
 \RequirePackage{times}
 \RequirePackage[numbers,compress]{natbib}
@@ -32,9 +35,9 @@
   \vskip 0.1in \hrule height 4\p@ \vskip 0.25in \vskip -\parskip
   \centering{\LARGE\bf \@title\par}
   \vskip 0.29in \vskip -\parskip \hrule height 1\p@ \vskip 0.09in
-  \begin{tabular}[t]{c}\bf\rule{\z@}{24\p@}Anonymous Author(s)\\ Affiliation\\ Address\\ \texttt{email}\end{tabular}
+  \if@standinpreprint\begin{tabular}[t]{c}\rule{\z@}{24\p@}\@author\end{tabular}\else\begin{tabular}[t]{c}\bf\rule{\z@}{24\p@}Anonymous Author(s)\\ Affiliation\\ Address\\ \texttt{email}\end{tabular}\fi
   \vskip 0.3in \@minus 0.1in}}
 \renewenvironment{abstract}{\vskip 0.075in\centerline{\large\bf Abstract}\vspace{0.5ex}\begin{quote}}{\par\end{quote}\vskip 1ex}
 \pagestyle{plain}
-\AtBeginDocument{\linenumbers}
+\if@standinpreprint\else\AtBeginDocument{\linenumbers}\fi
 \endinput

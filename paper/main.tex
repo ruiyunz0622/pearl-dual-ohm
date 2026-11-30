@@ -10,8 +10,8 @@
 % stand-in shipped with this repository (same page geometry and type sizes).
 \PassOptionsToPackage{numbers,compress}{natbib}
 \IfFileExists{\here neurips_2026.sty}
-  {\usepackage{\here neurips_2026}}
-  {\usepackage{\here neurips_standin}}
+  {\usepackage[preprint]{\here neurips_2026}}
+  {\usepackage[preprint]{\here neurips_standin}}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -52,9 +52,13 @@
 
 \title{Accelerating Communication Rounds in Multiplayer Federated Learning with Dual-OHM}
 
-% Author block. The submission style prints "Anonymous Author(s)".
-% Fill this in and switch to the [preprint] or [final] option when needed.
-\author{Anonymous Author(s)}
+% Preprint mode: author shown, no line numbers. For an anonymous submission
+% remove the [preprint] option above.
+\author{%
+  \textbf{Ruiyun Zhang}\\
+  Department of Applied Mathematics and Statistics\\
+  Johns Hopkins University\\
+  \texttt{rzhan144@jh.edu}}
 
 \begin{document}
 \maketitle
