@@ -1,0 +1,269 @@
+{
+ "checks": {
+  "C7_ell": {
+   "ell_formula": 60.962597721346725,
+   "max_ratio_random_directions": 57.156125412443004,
+   "ratio_at_extremal_direction": 60.96259772134673,
+   "pass": true
+  },
+  "C1_C2_lemma1": {
+   "rows": [
+    {
+     "tau": 1,
+     "step": "alpha*tau*ell=0.5",
+     "max_rel_err_closed_form": 5.314085776730328e-15,
+     "max_rel_err_stacked": 3.17839098246105e-15
+    },
+    {
+     "tau": 1,
+     "step": "alpha*tau*ell=1",
+     "max_rel_err_closed_form": 3.3911344843284127e-15,
+     "max_rel_err_stacked": 2.5021519660425052e-15
+    },
+    {
+     "tau": 1,
+     "step": "alpha*tau*ell=2",
+     "max_rel_err_closed_form": 2.2259137501126064e-15,
+     "max_rel_err_stacked": 1.0422292781783726e-15
+    },
+    {
+     "tau": 1,
+     "step": "alpha=1.9/L_max (no step condition)",
+     "max_rel_err_closed_form": 3.338839425904494e-16,
+     "max_rel_err_stacked": 3.1467614235604336e-16
+    },
+    {
+     "tau": 2,
+     "step": "alpha*tau*ell=0.5",
+     "max_rel_err_closed_form": 1.0153967750395391e-14,
+     "max_rel_err_stacked": 6.805152522397423e-15
+    },
+    {
+     "tau": 2,
+     "step": "alpha*tau*ell=1",
+     "max_rel_err_closed_form": 4.8851162436806095e-15,
+     "max_rel_err_stacked": 4.121396582622897e-15
+    },
+    {
+     "tau": 2,
+     "step": "alpha*tau*ell=2",
+     "max_rel_err_closed_form": 2.287338906572907e-15,
+     "max_rel_err_stacked": 1.4992548407957896e-15
+    },
+    {
+     "tau": 2,
+     "step": "alpha=1.9/L_max (no step condition)",
+     "max_rel_err_closed_form": 6.323159586791631e-16,
+     "max_rel_err_stacked": 6.481936129760935e-16
+    },
+    {
+     "tau": 5,
+     "step": "alpha*tau*ell=0.5",
+     "max_rel_err_closed_form": 1.3445731561702804e-14,
+     "max_rel_err_stacked": 3.581323635822931e-15
+    },
+    {
+     "tau": 5,
+     "step": "alpha*tau*ell=1",
+     "max_rel_err_closed_form": 6.654462611531614e-15,
+     "max_rel_err_stacked": 1.5813652025780418e-15
+    },
+    {
+     "tau": 5,
+     "step": "alpha*tau*ell=2",
+     "max_rel_err_closed_form": 4.183148665485651e-15,
+     "max_rel_err_stacked": 1.6554820447099925e-15
+    },
+    {
+     "tau": 5,
+     "step": "alpha=1.9/L_max (no step condition)",
+     "max_rel_err_closed_form": 6.973576884944967e-16,
+     "max_rel_err_stacked": 3.6080663946400797e-16
+    },
+    {
+     "tau": 20,
+     "step": "alpha*tau*ell=0.5",
+     "max_rel_err_closed_form": 3.121002235697256e-14,
+     "max_rel_err_stacked": 2.4424918874434253e-15
+    },
+    {
+     "tau": 20,
+     "step": "alpha*tau*ell=1",
+     "max_rel_err_closed_form": 1.4240654596049113e-14,
+     "max_rel_err_stacked": 3.133673551491195e-15
+    },
+    {
+     "tau": 20,
+     "step": "alpha*tau*ell=2",
+     "max_rel_err_closed_form": 7.0444215136819885e-15,
+     "max_rel_err_stacked": 1.6682715266720557e-15
+    },
+    {
+     "tau": 20,
+     "step": "alpha=1.9/L_max (no step condition)",
+     "max_rel_err_closed_form": 6.587028703631695e-16,
+     "max_rel_err_stacked": 5.204098274887046e-16
+    }
+   ],
+   "pass": true
+  },
+  "C1prime_lemma1_nonlinear": {
+   "max_rel_err": 3.856272562684125e-14,
+   "pass": true
+  },
+  "C3_property2": {
+   "rows": [
+    {
+     "tau": 1,
+     "alpha_tau_ell": 1.0,
+     "max_norm_ratio": 0.9979574070743948,
+     "min_slack_ineq7": 0.0007519447946837835
+    },
+    {
+     "tau": 1,
+     "alpha_tau_ell": 2.0,
+     "max_norm_ratio": 0.9977299621124665,
+     "min_slack_ineq7": 0.004534922703056371
+    },
+    {
+     "tau": 1,
+     "alpha_tau_ell": 3.0,
+     "max_norm_ratio": 1.0022818887426492,
+     "min_slack_ineq7": 0.00786549311078767
+    },
+    {
+     "tau": 2,
+     "alpha_tau_ell": 1.0,
+     "max_norm_ratio": 0.9970964160485619,
+     "min_slack_ineq7": 0.0010810631264939184
+    },
+    {
+     "tau": 2,
+     "alpha_tau_ell": 2.0,
+     "max_norm_ratio": 0.9978786119084829,
+     "min_slack_ineq7": 0.004238275895599222
+    },
+    {
+     "tau": 2,
+     "alpha_tau_ell": 3.0,
+     "max_norm_ratio": 1.0018488193951962,
+     "min_slack_ineq7": 0.010295200692083619
+    },
+    {
+     "tau": 5,
+     "alpha_tau_ell": 1.0,
+     "max_norm_ratio": 0.997464579080473,
+     "min_slack_ineq7": 0.0014493855320736747
+    },
+    {
+     "tau": 5,
+     "alpha_tau_ell": 2.0,
+     "max_norm_ratio": 0.9983023770886451,
+     "min_slack_ineq7": 0.003392363899160557
+    },
+    {
+     "tau": 5,
+     "alpha_tau_ell": 3.0,
+     "max_norm_ratio": 1.0000610674897814,
+     "min_slack_ineq7": 0.017032465595449353
+    },
+    {
+     "tau": 20,
+     "alpha_tau_ell": 1.0,
+     "max_norm_ratio": 0.9975203906154355,
+     "min_slack_ineq7": 0.001096091830442472
+    },
+    {
+     "tau": 20,
+     "alpha_tau_ell": 2.0,
+     "max_norm_ratio": 0.9969478425260956,
+     "min_slack_ineq7": 0.006094999282563265
+    },
+    {
+     "tau": 20,
+     "alpha_tau_ell": 3.0,
+     "max_norm_ratio": 1.0032487559239125,
+     "min_slack_ineq7": 0.0053377266097254595
+    }
+   ],
+   "pass": true
+  },
+  "C4_property3": {
+   "rows": [
+    {
+     "tau": 1,
+     "step": "alpha*tau*ell=1",
+     "min_ratio": 0.9999999999999983,
+     "max_ratio": 1.0000000000000016
+    },
+    {
+     "tau": 1,
+     "step": "alpha*tau*L_max=1",
+     "min_ratio": 0.9999999999999997,
+     "max_ratio": 1.0000000000000004
+    },
+    {
+     "tau": 2,
+     "step": "alpha*tau*ell=1",
+     "min_ratio": 0.996023431123373,
+     "max_ratio": 0.9990412271524338
+    },
+    {
+     "tau": 2,
+     "step": "alpha*tau*L_max=1",
+     "min_ratio": 0.7571372169749241,
+     "max_ratio": 0.938223569648202
+    },
+    {
+     "tau": 5,
+     "step": "alpha*tau*ell=1",
+     "min_ratio": 0.993797229677049,
+     "max_ratio": 0.9983290435257964
+    },
+    {
+     "tau": 5,
+     "step": "alpha*tau*L_max=1",
+     "min_ratio": 0.6912200700224745,
+     "max_ratio": 0.9113415552309351
+    },
+    {
+     "tau": 20,
+     "step": "alpha*tau*ell=1",
+     "min_ratio": 0.9926523031248884,
+     "max_ratio": 0.9981306576009863
+    },
+    {
+     "tau": 20,
+     "step": "alpha*tau*L_max=1",
+     "min_ratio": 0.6507962734808165,
+     "max_ratio": 0.8900438987233453
+    }
+   ],
+   "pass": true
+  },
+  "C5_C6_theorems": {
+   "max_value_over_bound": {
+    "A_over_sharp_bound": 0.043725446792310815,
+    "A_over_plain_bound": 0.015592482562552627,
+    "B_over_sharp_bound": 0.27424321965843057,
+    "B_over_plain_bound": 0.13724317774531153
+   },
+   "n_runs": 300,
+   "pass": true
+  }
+ },
+ "game": {
+  "dims": [
+   2,
+   3,
+   4
+  ],
+  "mu": 0.20000000000000004,
+  "L": 4.290244819567644,
+  "L_max": 1.0,
+  "b1_own_blocks_symmetric": true,
+  "b1_own_blocks_psd": true,
+  "ell": 60.962597721346725
+ },
+ "all_pass": true
+}
