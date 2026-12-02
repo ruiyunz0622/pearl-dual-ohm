@@ -10,8 +10,8 @@
 % stand-in shipped with this repository (same page geometry and type sizes).
 \PassOptionsToPackage{numbers,compress}{natbib}
 \IfFileExists{\here neurips_2026.sty}
-  {\usepackage{\here neurips_2026}}
-  {\usepackage{\here neurips_standin}}
+  {\usepackage[preprint]{\here neurips_2026}}
+  {\usepackage[preprint]{\here neurips_standin}}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -52,46 +52,52 @@
 
 \title{Accelerating Communication Rounds in Multiplayer Federated Learning with Dual-OHM}
 
-% Author block. The submission style prints "Anonymous Author(s)".
-% Fill this in and switch to the [preprint] or [final] option when needed.
-\author{Anonymous Author(s)}
+% Preprint mode: author shown, no line numbers. For an anonymous submission
+% remove the [preprint] option above.
+\author{%
+  \textbf{Ruiyun Zhang}\\
+  Department of Applied Mathematics and Statistics\\
+  Johns Hopkins University\\
+  \texttt{rzhan144@jh.edu}}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-In multiplayer federated learning (MpFL), $n$ players with individual objectives seek an equilibrium while communicating only once every $\tau$ local steps. The PEARL-SGD method of \citet{yoon2025multiplayer} is analysed under quasi-strong monotonicity, and its guarantee degrades as the monotonicity constant vanishes. We study the deterministic setting without any strong-monotonicity-type assumption. For games in which each player's cost is quadratic in the player's own variable and the joint gradient operator is cocoercive, we show that one full communication round of PEARL is an explicit operator $\cP(s)=s-\alpha S_\tau F(s)$ that is nonexpansive in a weighted norm and whose fixed points are exactly the equilibria. This turns MpFL into a fixed-point problem to which the Dual-OHM acceleration of \citet{yoon2026direct} applies \emph{across rounds}. The resulting method needs no extra communication and one extra stored vector per player, and guarantees $\|F(s_R)\|^2=O(1/R^2)$ after $R$ rounds, whereas plain PEARL guarantees $O(1/R)$. We prove that the $O(1/R)$ rate of PEARL is tight on a two-player family that PEARL solves in closed form, so the worst-case gap is real. Experiments confirm the theory and also delimit it: on a fixed strongly monotone game the accelerated method wins on a range of round budgets governed by the condition number, and PEARL's linear rate wins beyond it.
+Multiplayer federated learning (MpFL) models clients as players of a game who look for an equilibrium while communicating only once every $\tau$ local steps. The convergence theory of PEARL-SGD \citep{yoon2025multiplayer}, the basic method for this setting, relies on quasi-strong monotonicity, and its guarantee deteriorates as the monotonicity constant becomes small. In this paper we consider the deterministic setting and remove this assumption. We show that when each player's cost is quadratic in the player's own variable and the joint gradient operator is cocoercive, a full communication round of PEARL can be written as $\cP(s)=s-\alpha S_\tau F(s)$ for an explicit matrix $S_\tau$, and that for $\alpha\tau\ell\le1$ this map is nonexpansive in a weighted norm with the equilibria as its fixed points. The Dual-OHM iteration studied by \citet{yoon2026direct} can then be applied across rounds. The resulting method uses the same communication as PEARL, stores one additional vector per player, and satisfies $\|F(s_R)\|^2=O(1/R^2)$ after $R$ rounds, compared with $O(1/R)$ for PEARL. We also construct a family of two-player games on which the $O(1/R)$ rate of PEARL is attained, and a simple example showing that the $O(1/R^2)$ rate of the accelerated method cannot be improved in order. In our experiments the accelerated method is preferable on ill-conditioned games and for round budgets that are small relative to the condition number, while PEARL remains faster on well-conditioned problems.
 \end{abstract}
 
 \section{Introduction}
 \label{sec:intro}
 
-Federated learning lets many clients train a shared model while communicating only occasionally \citep{mcmahan2017communication,stich2019local}. \citet{yoon2025multiplayer} extend this idea to games. In \emph{multiplayer federated learning} (MpFL) each of $n$ players owns a variable $x^i$ and a cost $f_i(x^i;x^{-i})$ that depends on the other players' variables, and the goal is an equilibrium. Their method, PEARL-SGD, lets every player run $\tau$ local stochastic gradient steps against a frozen copy of the opponents and synchronizes only afterwards. Its analysis assumes quasi-strong monotonicity (QSM) with constant $\mu$ and star-cocoercivity with constant $\ell$; in the deterministic case the guarantee is a linear rate for the distance to the equilibrium whose contraction factor approaches $1$ as $\mu/\ell\to0$, and nothing is guaranteed when $\mu=0$.
+In federated learning, clients train a shared model through local computation and occasional communication with a server \citep{mcmahan2017communication,stich2019local}. \citet{yoon2025multiplayer} recently proposed multiplayer federated learning (MpFL), in which the clients are instead players of a game: player $i$ owns a variable $x^i$ and a cost $f_i(x^i;x^{-i})$ that depends on the actions of the others, and the goal is to reach an equilibrium. Their algorithm, PEARL-SGD, is the natural analogue of Local SGD. Each player runs $\tau$ stochastic gradient steps on its own cost while using the opponents' actions from the last synchronization, and the players exchange their actions only after these $\tau$ steps.
 
-Independently, \citet{yoon2026direct} study root-finding for a cocoercive operator and show that Dual-OHM, an anchoring-type accelerated fixed-point iteration introduced by \citet{yoon2024optimal}, can be used directly with stochastic oracles, without variance reduction or regularization. In the deterministic case Dual-OHM run for $N$ evaluations of a nonexpansive map $T$ satisfies $\|y_{N-1}-T(y_{N-1})\|^2\le4\|y_0-y^\star\|^2/N^2$, the optimal order for the fixed-point residual \citep{lieder2021convergence,kim2021accelerated,park2022exact}.
+The analysis of PEARL-SGD assumes quasi-strong monotonicity (QSM) of the joint gradient operator with constant $\mu$, together with star-cocoercivity with constant $\ell$. In the deterministic case it gives a linear rate for the distance to the equilibrium, with a contraction factor that tends to $1$ as $\mu/\ell\to0$. When $\mu$ is very small, or zero, this result gives little or no information, and it is natural to ask what can be said about the number of communication rounds in that regime.
 
-\paragraph{Question.} Can the acceleration of the second paper reduce the number of \emph{communication rounds} in the setting of the first? Replacing each local gradient step by a Dual-OHM step does not help: the local steps of different players are taken against stale opponents, and there is no single nonexpansive map whose evaluations they are. We take a different route and apply Dual-OHM \emph{between} rounds, treating one whole round of PEARL as a single operator $\cP$.
+A second line of work concerns acceleration for fixed-point and root-finding problems. For a nonexpansive map $T$, anchored iterations achieve the rate $O(1/N^2)$ for the squared fixed-point residual, which is optimal in order \citep{lieder2021convergence,kim2021accelerated,park2022exact}. Dual-OHM \citep{yoon2024optimal} is one such method, and \citet{yoon2026direct} showed that it can be used with stochastic oracles without variance reduction or regularization. In the deterministic case it satisfies $\|y_{N-1}-T(y_{N-1})\|^2\le4\|y_0-y^\star\|^2/N^2$.
 
-\paragraph{Contributions.} All results are for the deterministic (full-gradient) setting.
+Our starting point is the question of whether this acceleration can be used to save communication rounds in MpFL. One could try to replace the local gradient steps of each player by Dual-OHM steps. However, the map that a player accelerates during a round is defined by the frozen actions of the opponents and therefore changes from round to round, so the guarantee for a fixed nonexpansive map does not translate into a guarantee on global progress; we do not pursue this variant here. Instead, we view an entire round of PEARL as a single operator $\cP$, which maps one synchronization point to the next, and we run Dual-OHM on $\cP$. For this to work we need $\cP$ to be nonexpansive in a suitable sense, and establishing this is the main technical step of the paper.
+
+\paragraph{Contributions.} We work in the deterministic (full-gradient) setting throughout. Our results are as follows.
 \begin{itemize}\setlength{\itemsep}{1pt}
-\item \textbf{The round operator.} If each $f_i$ is quadratic in the player's own variable (the coupling to the other players may be nonlinear), one round of PEARL has the exact form $\cP(s)=s-\alpha S_\tau F(s)$ with an explicit positive definite matrix $S_\tau$ (Lemma~\ref{lem:formula}). If in addition $F$ is cocoercive, $\cP$ is nonexpansive in the norm induced by $S_\tau^{-1}$, its fixed points are the equilibria, and its fixed-point residual is equivalent to $\|F\|$ (Propositions~\ref{prop:one}--\ref{prop:three}). No QSM is used.
-\item \textbf{Rates.} Plain PEARL satisfies $\|F(s_R)\|^2\le4\ell e_0^2/(\alpha\tau(R+1))$ (Theorem~\ref{thm:A}). Dual-OHM applied to $\cP$ (Algorithm~\ref{alg:two}) satisfies $\|F(s_R)\|^2\le16e_0^2/(\alpha\tau(R+1))^2$ (Theorem~\ref{thm:B}), with the same communication per round.
-\item \textbf{A matching lower bound for PEARL.} On a two-player bilinear-plus-quadratic family, PEARL is a pure geometric decay with an explicit factor. Choosing the member of the family adversarially for each $R$ gives $\|F(s_R)\|^2\ge\ell^2e_0^2/(e(R+1))$ for every admissible step size and every $\tau$ (Theorem~\ref{thm:C}). Hence the $1/R$ of Theorem~\ref{thm:A} cannot be improved, and on these games Algorithm~\ref{alg:two} is better by a factor growing linearly in $R$ (Corollary~\ref{cor:ratio}).
-\item \textbf{Experiments.} We check every statement numerically for $\tau>1$, reproduce the $1/R$ versus $1/R^2$ separation, and run the test problems of the two source papers. The experiments also show where the accelerated method is \emph{not} preferable.
+\item We show that if every $f_i$ is quadratic in the player's own variable, while the dependence on the other players is arbitrary, then $\cP(s)=s-\alpha S_\tau F(s)$ for an explicit matrix $S_\tau$ and any step size (Lemma~\ref{lem:formula}). If moreover $F$ is $\frac1\ell$-cocoercive and $\alpha\tau\ell\le1$, then $S_\tau$ is positive definite, $\cP$ is nonexpansive in the norm induced by $S_\tau^{-1}$, its fixed points coincide with the equilibria, and its fixed-point residual is equivalent to $\|F\|$ (Propositions~\ref{prop:one}--\ref{prop:three}). QSM is not needed for any of these statements.
+\item As a consequence we obtain $\|F(s_R)\|^2\le4\ell e_0^2/(\alpha\tau(R+1))$ for PEARL (Theorem~\ref{thm:A}) and $\|F(s_R)\|^2\le16e_0^2/(\alpha\tau(R+1))^2$ for Dual-OHM applied to $\cP$ (Theorem~\ref{thm:B}, Algorithm~\ref{alg:two}). The two methods have the same communication cost per round.
+\item We show that the rate of Theorem~\ref{thm:A} is tight. On a family of two-player games PEARL can be solved in closed form, and for each $R$ there is a member of the family with $\|F(s_R)\|^2\ge\ell^2e_0^2/(e(R+1))$, for any admissible step size and any $\tau$ (Theorem~\ref{thm:C}). On these games Algorithm~\ref{alg:two} improves on PEARL by a factor that grows linearly with $R$ (Corollary~\ref{cor:ratio}). The order of Theorem~\ref{thm:B} is also attained (Proposition~\ref{prop:sharpB}).
+\item We verify the theory numerically for $\tau>1$ and compare the two methods on the test problems of \citep{yoon2025multiplayer} and \citep{yoon2026direct}.
 \end{itemize}
 
-\paragraph{Scope.} The guarantee of Algorithm~\ref{alg:two} is a worst-case one. On a fixed strongly monotone game PEARL converges linearly and eventually overtakes any $1/R^2$ method; we quantify this crossover in Sections~\ref{sec:lower} and~\ref{sec:exp}. The stochastic setting and costs that are not self-quadratic are left open (Section~\ref{sec:concl}).
+We stress that the improvement is in the worst-case guarantee. On a fixed strongly monotone game PEARL converges linearly, so its bound is eventually smaller than any $O(1/R^2)$ bound, and on the two-player games of Section~\ref{sec:lower} PEARL does overtake Algorithm~\ref{alg:two} once $R$ is large enough. Sections~\ref{sec:lower} and~\ref{sec:exp} describe when this happens. We leave the stochastic setting and more general costs to future work.
 
-\paragraph{Related work.} Local-update methods for minimization are surveyed in \citep{mcmahan2017communication,stich2019local}; MpFL and PEARL-SGD are due to \citet{yoon2025multiplayer}. The $O(1/k)$ rate for the squared fixed-point residual of averaged iterations goes back to \citet{baillon1996rate}; Theorem~\ref{thm:A} is this classical rate transported to the round operator. Anchored (Halpern-type) iterations with $O(1/k^2)$ squared residual were developed in \citep{halpern1967fixed,lieder2021convergence,kim2021accelerated,diakonikolas2020halpern,yoon2021accelerated,park2022exact}; Dual-OHM is the anchor-free dual of the optimized Halpern method \citep{yoon2024optimal} and is the variant analysed with stochastic oracles in \citep{yoon2026direct}.
+\paragraph{Related work.} Besides PEARL-SGD, two recent works study communication in games with local updates. \citet{zindari2025decoupled} analyse the same update with outdated opponent strategies under the name Decoupled SGD(A), and identify weakly coupled games for which it requires less communication than gradient descent-ascent. PEARL-Prox \citep{yoon2025pearlprox} addresses player drift by having each player solve a regularized local problem to high accuracy. Our approach is different in that the local computation of PEARL is left unchanged and the acceleration takes place across rounds; we are also interested in the case where strong monotonicity is absent. On the fixed-point side, the $O(1/k)$ rate for the squared residual of averaged iterations is classical \citep{baillon1996rate}, and Theorem~\ref{thm:A} can be seen as this rate for the round operator. The anchored iteration goes back to \citet{halpern1967fixed}, and its $O(1/k^2)$ rate was established much later \citep{lieder2021convergence,kim2021accelerated,diakonikolas2020halpern,yoon2021accelerated,park2022exact}. Dual-OHM was introduced by \citet{yoon2024optimal} as a dual counterpart of the optimized Halpern method.
 
 \section{Setting}
 \label{sec:setting}
 
-There are $n$ players. Player $i$ controls $x^i\in\R^{d_i}$; the joint vector is $x=(x^1,\dots,x^n)\in\R^d$ and $x^{-i}$ collects the variables of all players except $i$. Player $i$ has cost $f_i(x^i;x^{-i})$. The joint gradient operator stacks each player's gradient in the player's own variable,
+We consider $n$ players. Player $i$ controls $x^i\in\R^{d_i}$, the joint action is $x=(x^1,\dots,x^n)\in\R^d$, and $x^{-i}$ denotes the actions of all players other than $i$. The cost of player $i$ is $f_i(x^i;x^{-i})$, and the joint gradient operator is
 \[
 F(x)=\big(\nabla_{x^1}f_1(x^1;x^{-1}),\dots,\nabla_{x^n}f_n(x^n;x^{-n})\big).
 \]
-An equilibrium is a point $\xs$ with $F(\xs)=0$; when every $f_i$ is convex in $x^i$ this is the Nash equilibrium condition of \citep{yoon2025multiplayer}. We measure progress by the squared residual $\|F(x)\|^2$.
+A point $\xs$ with $F(\xs)=0$ is called an equilibrium. When each $f_i$ is convex in $x^i$ this is the same as the Nash equilibrium condition used in \citep{yoon2025multiplayer}. Our convergence measure is the squared residual $\|F(x)\|^2$. We make the following assumptions.
 
 \begin{assumption}[Self-quadratic costs]\label{ass:B1}
 For every $i$, $f_i(x^i;x^{-i})=\tfrac12\ip{x^i}{A_ix^i}+\ip{x^i}{g_i(x^{-i})}+h_i(x^{-i})$, where $A_i$ is symmetric positive semidefinite and $g_i,h_i$ are arbitrary (possibly nonlinear) functions.
@@ -105,28 +111,28 @@ There is $\xs$ with $F(\xs)=0$. We fix one and write $e_0=\norm{s_0-\xs}$.
 
 We write $D=\blockdiag(A_1,\dots,A_n)$ and $\Lmax=\max_i\lambda_{\max}(A_i)$.
 
-\paragraph{Comparison with the assumptions of PEARL-SGD.} \citet{yoon2025multiplayer} assume convexity and $L_i$-smoothness of $f_i$ in $x^i$, QSM ($\ip{F(x)}{x-\xs}\ge\mu\norm{x-\xs}^2$) and star-cocoercivity (Assumption~\ref{ass:B2} only for $y=\xs$). Assumption~\ref{ass:B1} is stronger than their convexity and smoothness assumptions and implies both with $L_i=\lambda_{\max}(A_i)$. Assumption~\ref{ass:B2} is the pairwise version of their cocoercivity, discussed in their Appendix~F.1. QSM is dropped altogether. Assumption~\ref{ass:B3} does not follow from the other two (one player with $f(x)=x$) and is used only for the rates. The $n$-player quadratic games used in the experiments of \citep{yoon2025multiplayer} satisfy Assumptions~\ref{ass:B1}--\ref{ass:B3} (Appendix~\ref{app:exp}).
+Let us compare these with the assumptions of \citet{yoon2025multiplayer}, who require convexity and $L_i$-smoothness of $f_i$ in $x^i$, QSM, that is $\ip{F(x)}{x-\xs}\ge\mu\norm{x-\xs}^2$, and star-cocoercivity, that is Assumption~\ref{ass:B2} with $y=\xs$ only. Assumption~\ref{ass:B1} is more restrictive than their convexity and smoothness assumptions, which it implies with $L_i=\lambda_{\max}(A_i)$. Assumption~\ref{ass:B2} is the pairwise form of cocoercivity that they discuss in their Appendix~F.1. We do not assume QSM. Assumption~\ref{ass:B3} is not implied by the other two, as the single-player example $f(x)=x$ shows, and it is only needed for the convergence rates. The quadratic games in the experiments of \citep{yoon2025multiplayer} satisfy all three assumptions (Appendix~\ref{app:exp}).
 
-\paragraph{One round of PEARL.} Let $\alpha>0$ be the local step size and $\tau\ge1$ the number of local steps. Given a synchronization point $s\in\R^d$, every player starts from $y^i_0=s^i$ and performs
+\paragraph{One round of PEARL.} Let $\alpha>0$ be the step size and $\tau\ge1$ the number of local steps. Starting from a synchronization point $s\in\R^d$, every player sets $y^i_0=s^i$ and computes
 \begin{equation}\label{eq:round}
 y^i_{j+1}=y^i_j-\alpha\,\nabla_{x^i}f_i\big(y^i_j;\,s^{-i}\big),\qquad j=0,\dots,\tau-1,
 \end{equation}
-with the opponents frozen at $s^{-i}$. The \emph{round operator} is $\cP(s)=y_\tau$. Deterministic PEARL with a constant step size is the iteration $s_{p+1}=\cP(s_p)$; it is Algorithm~1 of \citep{yoon2025multiplayer} with exact gradients, with $s_p$ in place of their $x_{\tau p}$ and $\alpha$ in place of their $\gamma$. We refer to it as Algorithm~1 (PEARL).
+where the opponents' actions are kept at $s^{-i}$. We define the \emph{round operator} by $\cP(s)=y_\tau$. Deterministic PEARL with a constant step size is then $s_{p+1}=\cP(s_p)$. This is Algorithm~1 of \citep{yoon2025multiplayer} with exact gradients, where our $s_p$ and $\alpha$ correspond to their $x_{\tau p}$ and $\gamma$. We refer to it as Algorithm~1 (PEARL).
 
-\section{Algorithm: Dual-OHM across rounds}
+\section{Dual-OHM across rounds}
 \label{sec:alg}
 
-For a nonexpansive map $T$ and a horizon $N\ge2$, Dual-OHM \citep{yoon2024optimal,yoon2026direct} is
+Given a nonexpansive map $T$ and a number of evaluations $N\ge2$, Dual-OHM \citep{yoon2024optimal,yoon2026direct} generates
 \begin{equation}\label{eq:dualohm}
 z_{p+1}=z_p+\frac{N-p-1}{N-p}\big[T(z_p)-T(z_{p-1})\big],\qquad p=0,\dots,N-2,\qquad T(z_{-1}):=z_0 .
 \end{equation}
-Unlike the Halpern iteration it needs no anchor $z_0$ after the first step; it stores only the previous evaluation of $T$. We use the following result.
+In contrast to the Halpern iteration, the starting point $z_0$ is not used after the first step, and only the previous value of $T$ has to be stored. We will use the following guarantee.
 
 \begin{proposition}[\citealp{yoon2026direct}, Proposition~3.3]\label{prop:dualohm}
 If $T$ is nonexpansive with a fixed point $y^\star$ and $N\ge2$, the iterates of \eqref{eq:dualohm} satisfy $\norm{z_{N-1}-T(z_{N-1})}^2\le4\norm{z_0-y^\star}^2/N^2$.
 \end{proposition}
 
-Our method applies \eqref{eq:dualohm} with $T=\cP$ and $N=R+1$, where $R$ is the number of communication rounds. Because \eqref{eq:dualohm} is a coordinate-wise linear combination, each player can carry it out on its own block, which gives Algorithm~\ref{alg:two}.
+We apply \eqref{eq:dualohm} to $T=\cP$ with $N=R+1$, where $R$ is the number of communication rounds. Since the update \eqref{eq:dualohm} acts separately on each block of coordinates, every player can perform it locally, and we arrive at Algorithm~\ref{alg:two}.
 
 \setcounter{algorithm}{1}% Algorithm 1 is plain PEARL (Section 2)
 \begin{algorithm}[t]
@@ -144,27 +150,28 @@ Our method applies \eqref{eq:dualohm} with $T=\cP$ and $N=R+1$, where $R$ is the
 \end{algorithmic}
 \end{algorithm}
 
-Lines 2--4 are exactly one round of PEARL, so $\hat y_p=\cP(s_p)$ and line 5 is \eqref{eq:dualohm}. Compared with PEARL, the communication per round is unchanged (one vector up, one broadcast down), each player stores one extra vector $\hat y^i_{p-1}$, and the horizon $R$ must be fixed in advance because the weights depend on it. The method evaluates $\cP$ at $s_0,\dots,s_{R-1}$ and returns $s_R$, so it uses $R$ rounds, like $R$ rounds of PEARL.
+Lines 2--4 coincide with one round of PEARL, hence $\hat y_p=\cP(s_p)$, and line 5 is the update \eqref{eq:dualohm}. The communication in each round is the same as in PEARL. The additional cost is that each player keeps the vector $\hat y^i_{p-1}$ from the previous round, and that $R$ has to be chosen beforehand since the coefficients depend on it. The algorithm evaluates $\cP$ at $s_0,\dots,s_{R-1}$ and outputs $s_R$, so that it uses exactly $R$ rounds.
 
-\section{Theory}
+\section{Convergence analysis}
 \label{sec:theory}
 
-Proofs of all statements in this section are in Appendix~\ref{app:proofs}.
+All proofs for this section are deferred to Appendix~\ref{app:proofs}.
 
-\subsection{The round operator}
+\subsection{Properties of the round operator}
 
-The difficulty with local steps is that a round is not a gradient step of $F$: during the round each player moves while seeing stale opponents. Under Assumption~\ref{ass:B1} this effect can be computed exactly. Define
+A round of PEARL is not a gradient step on $F$, since each player moves for $\tau$ steps while the information about the opponents is outdated. Under Assumption~\ref{ass:B1}, however, the outcome of a round can be computed explicitly. Let
 \[
-\St=\sum_{j=0}^{\tau-1}(I-\alpha D)^j,\qquad \wnorm{v}^2=\ip{v}{\St^{-1}v}.
+\St=\sum_{j=0}^{\tau-1}(I-\alpha D)^j,\qquad\text{and, when $\St$ is positive definite,}\qquad \wnorm{v}^2=\ip{v}{\St^{-1}v}.
 \]
+The matrix $\St$ is positive definite if $\alpha\Lmax\le1$ (Fact~\ref{fact:one}), but it may be singular for larger step sizes; for example $n=1$, $A_1=1$, $\tau=2$, $\alpha=2$ gives $\St=0$.
 
 \begin{lemma}[Exact formula]\label{lem:formula}
 Under Assumption~\ref{ass:B1}, for every $s\in\R^d$, $\alpha>0$ and $\tau\ge1$: $\ \cP(s)=s-\alpha\,\St\,F(s)$.
 \end{lemma}
 
-\emph{Idea.} With the opponents frozen at $s^{-i}$, the own-gradient at a local iterate is $F_i(s)+A_i(y^i_j-s^i)$: the opponents' contribution $g_i(s^{-i})$ is constant during the round. The displacement $w_j=y^i_j-s^i$ therefore obeys the linear recursion $w_{j+1}=(I-\alpha A_i)w_j-\alpha F_i(s)$, $w_0=0$, which sums to the stated formula. No step-size condition is needed.
+The proof is a direct computation. Since the opponents stay at $s^{-i}$, the gradient of player $i$ at a local iterate equals $F_i(s)+A_i(y^i_j-s^i)$, so that $w_j=y^i_j-s^i$ satisfies the linear recursion $w_{j+1}=(I-\alpha A_i)w_j-\alpha F_i(s)$ with $w_0=0$. Note that no condition on the step size is required.
 
-So a round is a \emph{preconditioned} step of $F$: in an eigendirection of $D$ with eigenvalue $\lambda$, the effective step is $\alpha\varphi(\lambda)$ with $\varphi(\lambda)=\sum_{j<\tau}(1-\alpha\lambda)^j\in[1,\tau]$ when $\alpha\Lmax\le1$. Directions in which a player's own curvature is large are damped during the local steps. This preconditioner is the reason why $\cP$ is not nonexpansive in the Euclidean norm in general, but is in the norm $\wnorm{\cdot}$.
+Lemma~\ref{lem:formula} says that a round is a preconditioned step on $F$. Along an eigenvector of $D$ with eigenvalue $\lambda$ the effective step size is $\alpha\varphi(\lambda)$, where $\varphi(\lambda)=\sum_{j<\tau}(1-\alpha\lambda)^j$ lies in $[1,\tau]$ when $\alpha\Lmax\le1$, so directions in which a player's own curvature is large receive a smaller effective step. This is why we measure distances in the norm $\wnorm{\cdot}$ instead of the Euclidean norm.
 
 \begin{proposition}[Fixed points are equilibria]\label{prop:one}
 Under Assumption~\ref{ass:B1}, if $\alpha\Lmax\le1$ then $\cP(s)=s\iff F(s)=0$.
@@ -178,7 +185,7 @@ Under Assumptions~\ref{ass:B1} and~\ref{ass:B2}, if $\alpha\tau\ell\le2$ then fo
 and in particular $\wnorm{\cP(s)-\cP(s')}\le\wnorm{s-s'}$.
 \end{proposition}
 
-\emph{Idea.} Expanding $\wnorm{(s-s')-\alpha\St(F(s)-F(s'))}^2$, the cross term loses its weight because $\St$ meets $\St^{-1}$, leaving the plain inner product that cocoercivity controls; the quadratic term is bounded by $\St\preceq\tau I$. The proof also uses $\Lmax\le\ell$, which follows from Assumptions~\ref{ass:B1}--\ref{ass:B2} (Fact~\ref{fact:Lmax}).
+To prove \eqref{eq:seven} we expand $\wnorm{(s-s')-\alpha\St(F(s)-F(s'))}^2$. In the cross term the matrices $\St$ and $\St^{-1}$ cancel and we are left with the Euclidean inner product, which is controlled by cocoercivity, while the quadratic term is bounded using $\St\preceq\tau I$. We also need the inequality $\Lmax\le\ell$, which holds under Assumptions~\ref{ass:B1} and~\ref{ass:B2} (Fact~\ref{fact:Lmax}).
 
 \begin{proposition}[Residual conversion]\label{prop:three}
 Under Assumption~\ref{ass:B1}, if $\alpha\tau\Lmax\le1$ then $\frac\tau2I\preceq\St\preceq\tau I$, hence
@@ -188,11 +195,11 @@ Under Assumption~\ref{ass:B1}, if $\alpha\tau\Lmax\le1$ then $\frac\tau2I\preceq
 \]
 \end{proposition}
 
-The single condition $\alpha\tau\ell\le1$ implies all three step-size conditions.
+Since $\Lmax\le\ell$, the condition $\alpha\tau\ell\le1$ is sufficient for all three propositions.
 
-\subsection{Rates}
+\subsection{Convergence rates}
 
-Throughout, Assumptions~\ref{ass:B1}--\ref{ass:B3} hold, $\alpha\tau\ell\le1$, and $E_0=\wnorm{s_0-\xs}^2\le\frac2\tau e_0^2$.
+In the rest of this section we assume that Assumptions~\ref{ass:B1}--\ref{ass:B3} hold and that $\alpha\tau\ell\le1$, and we write $E_0=\wnorm{s_0-\xs}^2$, which satisfies $E_0\le\frac2\tau e_0^2$.
 
 \begin{theorem}[PEARL]\label{thm:A}
 Let $s_{p+1}=\cP(s_p)$. For every $R\ge0$,
@@ -201,7 +208,7 @@ Let $s_{p+1}=\cP(s_p)$. For every $R\ge0$,
 \]
 \end{theorem}
 
-\emph{Idea.} By \eqref{eq:seven} with $s'=\xs$ the weighted distance to $\xs$ decreases each round by a multiple of $\norm{F(s_p)}^2$, so the squared residuals are summable. Nonexpansiveness makes the step lengths $\wnorm{s_p-s_{p+1}}$ nonincreasing, so the last one is below the average, and Proposition~\ref{prop:three} converts step lengths into residuals.
+The argument is standard. Taking $s'=\xs$ in \eqref{eq:seven} shows that $\sum_p\norm{F(s_p)}^2$ is bounded by a multiple of $E_0$. Since $\cP$ is nonexpansive, the quantities $\wnorm{s_p-s_{p+1}}$ are nonincreasing in $p$, so the last one is at most their average, and Proposition~\ref{prop:three} relates them to the residuals.
 
 \begin{theorem}[Algorithm~\ref{alg:two}]\label{thm:B}
 For Algorithm~\ref{alg:two} with $R\ge1$,
@@ -211,18 +218,26 @@ For Algorithm~\ref{alg:two} with $R\ge1$,
 For $\tau=1$ the constant $16$ can be replaced by $4$.
 \end{theorem}
 
-\emph{Idea.} Proposition~\ref{prop:dualohm} is stated for the Euclidean norm. With $M=\St^{1/2}$, the map $T(z)=M^{-1}\cP(Mz)$ is nonexpansive in the Euclidean norm by Proposition~\ref{prop:two}, and Algorithm~\ref{alg:two} in the coordinates $z_p=M^{-1}s_p$ is exactly \eqref{eq:dualohm} for $T$, because the recursion is linear in the iterates. Proposition~\ref{prop:dualohm} bounds $\wnorm{s_R-\cP(s_R)}^2$ by $4E_0/N^2$ and Proposition~\ref{prop:three} translates back. The factor $16=4\cdot2\cdot2$ comes from Proposition~\ref{prop:dualohm} and from two changes of norm, each of which costs the ratio of the extreme eigenvalues of $\St$.
+Proposition~\ref{prop:dualohm} is formulated in the Euclidean norm, so we first change variables. With $M=\St^{1/2}$, the map $T(z)=M^{-1}\cP(Mz)$ is nonexpansive in the Euclidean norm by Proposition~\ref{prop:two}. Because \eqref{eq:dualohm} is linear in the iterates, Algorithm~\ref{alg:two} written in the variables $z_p=M^{-1}s_p$ is precisely Dual-OHM for $T$. Proposition~\ref{prop:dualohm} then gives $\wnorm{s_R-\cP(s_R)}^2\le4E_0/N^2$, and we return to $\norm{F(s_R)}$ with Proposition~\ref{prop:three}. The constant $16=4\cdot2\cdot2$ arises because the bound $\St\succeq\frac\tau2I$ is used twice, first to pass from the weighted residual to $\norm{F}$ and then to bound $E_0$ by $e_0^2$.
 
-\paragraph{Discussion.} At the largest admissible step, $\alpha\tau=1/\ell$, the two bounds read $4\ell^2e_0^2/(R+1)$ and $16\ell^2e_0^2/(R+1)^2$. Both depend on $\alpha$ and $\tau$ only through the product $\alpha\tau\le1/\ell$: in the deterministic setting more local steps do not reduce the number of rounds, in agreement with Section~3.2 of \citep{yoon2025multiplayer}. Neither bound involves $\mu$. Proposition~\ref{prop:two} allows $\alpha\tau\ell=2$, but PEARL may then fail to converge ($\tau=1$, $F(x)=\ell x$, $\alpha=2/\ell$ gives $\cP(x)=-x$), whereas Algorithm~\ref{alg:two} only needs nonexpansiveness. Comparing two upper bounds does not show that one method is faster; this needs a lower bound, which we give next.
+\begin{remark}
+With the largest admissible step size $\alpha\tau=1/\ell$, Theorems~\ref{thm:A} and~\ref{thm:B} give $4\ell^2e_0^2/(R+1)$ and $16\ell^2e_0^2/(R+1)^2$ respectively, and neither bound depends on $\mu$. Both bounds depend on $\alpha$ and $\tau$ only through $\alpha\tau\le1/\ell$, so they do not improve when $\tau$ is increased; this is consistent with the discussion of the deterministic case in Section~3.2 of \citep{yoon2025multiplayer}. This should not be read as a statement about every instance, since on a given game the residual after one round does depend on $\tau$ and additional local steps may save a round.
+\end{remark}
 
-\section{The \texorpdfstring{$1/R$}{1/R} rate of PEARL is tight}
+\begin{remark}
+Proposition~\ref{prop:two} covers step sizes up to $\alpha\tau\ell=2$. At this value PEARL may fail to converge, as the example $\tau=1$, $F(x)=\ell x$, $\alpha=2/\ell$ with $\cP(x)=-x$ shows, whereas Algorithm~\ref{alg:two} only requires nonexpansiveness.
+\end{remark}
+
+Of course, a comparison of two upper bounds does not show that one method is faster than the other. For this we need a lower bound for PEARL, which is the subject of the next section.
+
+\section{Tightness of the rates}
 \label{sec:lower}
 
-Consider two players with scalar variables $u$ and $v$, parameters $a>0$, $b\in\R$, and costs
+We consider two players with scalar actions $u$ and $v$ and, for parameters $a>0$ and $b\in\R$, the costs
 \begin{equation}\label{eq:example}
 f_1(u;v)=\tfrac a2u^2+b\,uv,\qquad f_2(v;u)=\tfrac a2v^2-b\,uv .
 \end{equation}
-Then $F(x)=Hx$ with $H=aI+bJ$, where $J$ is the rotation by a quarter turn. This is the family that \citet{yoon2025multiplayer} use in their Section~3.2 to illustrate player drift ($a=\mu$, $b=1$).
+In this case $F(x)=Hx$ with $H=aI+bJ$, where $J$ denotes the rotation by a quarter turn. With $a=\mu$ and $b=1$ this is the example used in Section~3.2 of \citep{yoon2025multiplayer} to illustrate player drift.
 
 \begin{lemma}\label{lem:example}
 The game \eqref{eq:example} satisfies Assumption~\ref{ass:B1} with $A_1=A_2=a$, Assumption~\ref{ass:B2} with $\ell=(a^2+b^2)/a$ (with equality for every pair of points, so no smaller $\ell$ works) and Assumption~\ref{ass:B3} with the unique equilibrium $\xs=0$. It is strongly monotone with $\mu=a$, and $t:=a/\ell=\mu/\ell\in(0,1]$. Conversely, for given $\ell>0$ and $t\in(0,1]$, the choice $a=t\ell$, $b=\ell\sqrt{t(1-t)}$ has cocoercivity constant exactly $\ell$.
@@ -236,7 +251,7 @@ On \eqref{eq:example}, let $\alpha\tau\ell\le1$, $\beta=\alpha\sum_{j=0}^{\tau-1
 with equality in the last relation exactly when $\beta=1/\ell$ (for $\tau=1$: $\alpha=1/\ell$).
 \end{proposition}
 
-All directions have the same own-curvature $a$, so $\St$ is a multiple of the identity and a round is a single step of size $\beta$; one round multiplies the distance to the equilibrium by exactly $\sqrt\rho$. An adversary who knows the budget $R$ now faces a trade-off. If $a$ is large PEARL contracts fast. If $a$ is tiny PEARL barely moves, but the residual $\norm{F(x)}^2=a\ell\norm{x}^2$ is tiny from the start. The worst choice balances the two.
+The reason for this simple behaviour is that both players have the same curvature $a$, so that $\St$ is a multiple of the identity and a round reduces to a single step of size $\beta$, which shrinks the distance to the equilibrium by the factor $\sqrt\rho$. To obtain a lower bound we now choose $a$ depending on the number of rounds. For large $a$ PEARL contracts quickly, and for very small $a$ the residual $\norm{F(x)}^2=a\ell\norm{x}^2$ is small already at the starting point, so the unfavourable case lies in between, at $a$ of order $\ell/R$.
 
 \begin{theorem}[Lower bound for PEARL]\label{thm:C}
 Let $\ell>0$, $e_0>0$, $R\ge1$, and let $G_R$ be the game \eqref{eq:example} with $a=\ell/(R+1)$ and $b=\ell\sqrt R/(R+1)$. $G_R$ satisfies Assumptions~\ref{ass:B1}--\ref{ass:B3} with cocoercivity constant exactly $\ell$, and for every $\tau\ge1$, every $\alpha$ with $\alpha\tau\ell\le1$ and every $s_0$ with $\norm{s_0-\xs}=e_0$, PEARL satisfies
@@ -245,7 +260,7 @@ Let $\ell>0$, $e_0>0$, $R\ge1$, and let $G_R$ be the game \eqref{eq:example} wit
 \]
 \end{theorem}
 
-Theorems~\ref{thm:A} and~\ref{thm:C} differ by the constant $4e\approx10.9$ at $\alpha\tau=1/\ell$, so the dependence of Theorem~\ref{thm:A} on $R$, $\ell$ and $e_0$ cannot be improved under Assumptions~\ref{ass:B1}--\ref{ass:B3}, and neither a smaller step nor more local steps help. Note the quantifiers: the game depends on $R$. On a fixed member of the family PEARL converges linearly. Every $G_R$ satisfies QSM; what makes PEARL slow is that $\mu$ may be arbitrarily small relative to $\ell$.
+For $\alpha\tau=1/\ell$ the bounds of Theorems~\ref{thm:A} and~\ref{thm:C} differ only by the factor $4e\approx10.9$. Hence the dependence on $R$, $\ell$ and $e_0$ in Theorem~\ref{thm:A} is optimal under Assumptions~\ref{ass:B1}--\ref{ass:B3}, and this remains true for any admissible step size and any $\tau$. We point out that the game $G_R$ depends on $R$; for a fixed game of the family PEARL converges linearly by Proposition~\ref{prop:exact}. All the games $G_R$ satisfy QSM, and the slow convergence is due to the fact that $\mu/\ell$ can be arbitrarily small.
 
 \begin{corollary}\label{cor:ratio}
 Run Algorithm~\ref{alg:two} with $\alpha\tau=1/\ell$ and PEARL with any $\alpha\tau\ell\le1$ on $G_R$ from the same $s_0$. Then
@@ -255,30 +270,38 @@ Run Algorithm~\ref{alg:two} with $\alpha\tau=1/\ell$ and PEARL with any $\alpha\
 which is below $1$ for $R\ge43$; for $\tau=1$ the constant is $4e$ and the ratio is below $1$ for $R\ge10$.
 \end{corollary}
 
-\paragraph{A fixed game: the window of budgets.} On a fixed member of the family with ratio $t=\mu/\ell$, PEARL at $\tau=1$, $\alpha=1/\ell$ attains exactly $\ell^2e_0^2\,t(1-t)^R$, which eventually falls below any $1/R^2$ bound. Theorem~\ref{thm:B} therefore guarantees that Algorithm~\ref{alg:two} is better only for the budgets $R$ with
-\begin{equation}\label{eq:window}
-\frac{C}{(R+1)^2}<t\,\rho^R,\qquad C=4\ (\tau=1)\ \text{ or }\ 16\ (\tau>1),
-\end{equation}
-an interval whose left end is of order $\sqrt{C\ell/\mu}$ and whose right end is of order $\ell/\mu$ up to a logarithmic factor. Outside this window the theory is silent. The message is that Algorithm~\ref{alg:two} is the better method in the worst case over the class, and on a given game when the round budget is small relative to $\ell/\mu$.
+The rate of Theorem~\ref{thm:B} cannot be improved in order either, as the following elementary example shows.
 
-\section{Experiments}
+\begin{proposition}\label{prop:sharpB}
+For one player with $f(x)=\frac\ell2\norm{x}^2$, $\tau=1$ and $\alpha=1/\ell$, Algorithm~\ref{alg:two} returns $s_R=s_0/(R+1)$, so $\norm{F(s_R)}^2=\ell^2e_0^2/(R+1)^2$ for every $R\ge1$.
+\end{proposition}
+
+Indeed, here $\cP\equiv0$, so that $s_1=s_0-\frac{N-1}Ns_0=s_0/N$ and the iterates do not change afterwards. For $\tau=1$ the upper bound of Theorem~\ref{thm:B} is $4\ell^2e_0^2/(R+1)^2$, which matches this example up to the factor $4$. We do not claim that Algorithm~\ref{alg:two} is optimal among all methods.
+
+\paragraph{Fixed games.} It remains to discuss what happens on a single game. For a member of the family with $t=\mu/\ell$, PEARL with $\tau=1$ and $\alpha=1/\ell$ gives exactly $\ell^2e_0^2\,t(1-t)^R$, which decays geometrically. Theorem~\ref{thm:B} therefore implies that Algorithm~\ref{alg:two} is better than PEARL only for those $R$ that satisfy
+\begin{equation}\label{eq:window}
+\frac{C}{(R+1)^2}<t\,\rho^R,\qquad C=4\ (\tau=1)\ \text{ or }\ 16\ (\tau>1).
+\end{equation}
+These values of $R$ form an interval, which starts at about $\sqrt{C\ell/\mu}$ and ends at a multiple of $\ell/\mu$ (up to a logarithmic factor). For $R$ outside this interval our results do not allow a comparison. In short, we can expect Algorithm~\ref{alg:two} to be useful when the number of rounds is moderate compared with $\ell/\mu$, and this is what we observe in the experiments below.
+
+\section{Numerical experiments}
 \label{sec:exp}
 
-All experiments are deterministic, use the theoretical step size $\alpha\tau=1/\ell$ for both methods with the exact cocoercivity constant (Proposition~\ref{prop:ell} in the appendix), $\tau\in\{1,5,20\}$, and report $y=\norm{F(s_R)}^2/(\ell^2e_0^2)$. In this unit Theorem~\ref{thm:A} is $4/(R+1)$, Theorem~\ref{thm:B} is $16/(R+1)^2$ ($4/(R+1)^2$ for $\tau=1$) and Theorem~\ref{thm:C} is $1/(e(R+1))$. All plotted values come from running the algorithms round by round; closed forms are only compared against. Since the weights of Algorithm~\ref{alg:two} depend on $R$, it is rerun for every $R$. Code and raw results are in the supplementary repository; details are in Appendix~\ref{app:exp}.
+We compare PEARL and Algorithm~\ref{alg:two} in the deterministic setting. Unless stated otherwise, both methods are run with the step size $\alpha\tau=1/\ell$ from the theory, where $\ell$ is the exact cocoercivity constant (Proposition~\ref{prop:ell}), and with $\tau\in\{1,5,20\}$. We plot the normalized quantity $y=\norm{F(s_R)}^2/(\ell^2e_0^2)$, for which the bounds of Theorems~\ref{thm:A}, \ref{thm:B} and~\ref{thm:C} become $4/(R+1)$, $16/(R+1)^2$ (or $4/(R+1)^2$ if $\tau=1$) and $1/(e(R+1))$. Since the coefficients of Algorithm~\ref{alg:two} depend on $R$, the algorithm is run separately for each value of $R$. All reported values are obtained by running the algorithms, and the closed-form expressions are used only for comparison. Further details and the code are given in Appendix~\ref{app:exp} and in the supplementary material.
 
-\paragraph{Sanity checks for $\tau>1$.} On a random three-player game with non-scalar $A_i$ ($\mu=0.2$, $\Lmax=1$, $\ell=60.96$) we compared both sides of Lemma~\ref{lem:formula} (maximal relative error $3.1\times10^{-14}$, also with a nonlinear coupling $g_i$), of Proposition~\ref{prop:two} (largest ratio of weighted distances $0.998$ over $3000$ pairs; the ratio exceeds $1$ at the inadmissible step $\alpha\tau\ell=3$), of Proposition~\ref{prop:three} (ratio within $[0.651,1]$) and of Theorems~\ref{thm:A} and~\ref{thm:B} (largest value-to-bound ratios $0.044$ and $0.274$). All checks pass (Table~\ref{tab:e0}).
+\paragraph{Verification of the theory for $\tau>1$.} We first checked the statements of Section~\ref{sec:theory} on a random three-player game in which the matrices $A_i$ are not multiples of the identity ($\mu=0.2$, $\Lmax=1$, $\ell=60.96$), using $\tau\in\{1,2,5,20\}$ and several step sizes. The two sides of Lemma~\ref{lem:formula} agree up to a relative error of $3.1\times10^{-14}$ ($3.9\times10^{-14}$ with a nonlinear coupling $g_i$). In Proposition~\ref{prop:two} the largest ratio of weighted distances over $3000$ pairs of points was $0.998$, whereas ratios above $1$ occur for $\alpha\tau\ell=3$, which is outside the admissible range. The ratio in Proposition~\ref{prop:three} stayed in $[0.651,1]$, and the bounds of Theorems~\ref{thm:A} and~\ref{thm:B} were satisfied with ratios of at most $0.044$ and $0.274$. The complete list is in Table~\ref{tab:e0}.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{e1_rotation_family.png}
-\caption{Hardest rotation game $G_R$ for each budget $R$ (each point is a different game). PEARL follows $1/R$ with constant $1/e$; Algorithm~\ref{alg:two} follows $1/R^2$. The number of local steps has almost no effect.}
+\caption{Results on the games $G_R$ of Theorem~\ref{thm:C}. Each point corresponds to a different game. PEARL decays like $1/R$ and Algorithm~\ref{alg:two} like $1/R^2$, for all three values of $\tau$.}
 \label{fig:e1}
 \end{figure}
 
-\paragraph{The hardest game for each budget (Figure~\ref{fig:e1}).} For $45$ values of $R$ between $1$ and $10^4$ we build $G_R$ and run both methods. The simulated values agree with Proposition~\ref{prop:exact} to relative error $4\times10^{-13}$. For PEARL, $y\,(R+1)$ lies in $[0.368,0.52]$ for all three $\tau$ and settles at $0.3679=1/e$, the constant of Theorem~\ref{thm:C}; with half the step size it is larger ($0.472$ at $R=10^4$). For Algorithm~\ref{alg:two}, $y\,(R+1)^2$ never exceeds $2.8$. The ratio between the two methods is $16$ at $R=100$ and above $10^4$ at $R=10^4$. Algorithm~\ref{alg:two} is worse than PEARL only for $R\le4$ ($\tau=1$) or $R\le5$ ($\tau=5,20$), far earlier than the thresholds $10$ and $43$ of Corollary~\ref{cor:ratio}. Its curve oscillates because $G_R$ is the hardest game for PEARL, not for Algorithm~\ref{alg:two} (Appendix~\ref{app:closed}).
+\paragraph{The games of Theorem~\ref{thm:C}.} Figure~\ref{fig:e1} shows the results on $G_R$ for $41$ values of $R$ between $1$ and $10^4$. The values for PEARL coincide with the formula of Proposition~\ref{prop:exact}, and $y\,(R+1)$ approaches $1/e\approx0.368$ as predicted by Theorem~\ref{thm:C}. When the step size of PEARL is halved this quantity becomes larger ($0.472$ at $R=10^4$). For Algorithm~\ref{alg:two} the product $y\,(R+1)^2$ stays below $2.8$, so that the ratio between the two methods grows from $16$ at $R=100$ to more than $10^4$ at $R=10^4$. Algorithm~\ref{alg:two} is slightly worse than PEARL only for $R\le4$ when $\tau=1$ and for $R\le5$ when $\tau\in\{5,20\}$, which is considerably earlier than the thresholds in Corollary~\ref{cor:ratio}. The oscillations of the curve of Algorithm~\ref{alg:two} are explained by the closed-form expression in Appendix~\ref{app:closed}; recall that $G_R$ was designed as a difficult instance for PEARL and not for Algorithm~\ref{alg:two}.
 
 \begin{table}[t]
-\caption{Fixed rotation game: budgets $R$ for which Algorithm~\ref{alg:two} is better than PEARL. ``Guaranteed'' is the set of integers satisfying \eqref{eq:window}; ``observed'' is the actual set, which is an interval without exceptions.}
+\caption{Values of $R$ for which Algorithm~\ref{alg:two} is better than PEARL on a fixed game \eqref{eq:example}. The third column contains the integers satisfying \eqref{eq:window} and the fourth column the values observed in the experiment.}
 \label{tab:e2}
 \centering\small
 \begin{tabular}{llccc}
@@ -295,25 +318,25 @@ $1000$ & $20$ & $[135,\ 8383]$ & $[5,\ 11839]$ & $1.001$\\
 \end{tabular}
 \end{table}
 
-\paragraph{A fixed game (Table~\ref{tab:e2}, Figure~\ref{fig:e2}).} Fixing $t=\mu/\ell\in\{10^{-2},10^{-3}\}$, Algorithm~\ref{alg:two} is better exactly on an interval of budgets, and PEARL's linear rate takes over afterwards. The observed interval contains the guaranteed one and its right end is about $9$ to $12$ times $\ell/\mu$. For $R\lesssim20$ the two methods are nearly identical; a visible advantage appears once $R$ is a few multiples of $\sqrt{\ell/\mu}$. For $\tau>1$ the guaranteed interval shrinks because the constant in Theorem~\ref{thm:B} is $16$ instead of $4$, while the observed interval is unchanged: the factor $16$ is an artifact of the change of norm. For large $R$ the residual of Algorithm~\ref{alg:two} is $\ell^2e_0^2/(R+1)^2$ with constant $1$.
+\paragraph{A fixed game.} Next we fix the game \eqref{eq:example} with $\mu/\ell=10^{-2}$ and $10^{-3}$ and vary $R$ (Table~\ref{tab:e2} and Figure~\ref{fig:e2} in the appendix). In agreement with the discussion at the end of Section~\ref{sec:lower}, Algorithm~\ref{alg:two} is better than PEARL on an interval of values of $R$, after which the linear convergence of PEARL dominates. The observed interval is larger than the one guaranteed by \eqref{eq:window}, and it ends at roughly $9$ to $12$ times $\ell/\mu$. For small $R$, up to about $20$, the two methods are almost indistinguishable, and the gain becomes visible only when $R$ exceeds a few multiples of $\sqrt{\ell/\mu}$. We also note that for $\tau>1$ the guaranteed interval is shorter, because of the constant $16$ in Theorem~\ref{thm:B}, while the observed interval hardly changes. This suggests that the constant $16$ is not sharp. For large $R$ the product $y\,(R+1)^2$ converges to $1/(\beta\ell)^2$ (see Appendix~\ref{app:closed}), which is equal to $1$ for $\tau=1$ and slightly larger otherwise.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{e3b_pearl_quadratic_game.png}
-\caption{The $n$-player quadratic game of \citet{yoon2025multiplayer} ($n=5$, $d_i=10$) at three coupling strengths $L_B$; median and range over $10$ seeds, $\tau=1$. $L_B=10$ is the setting of the original paper.}
+\caption{Quadratic game of \citet{yoon2025multiplayer} with $n=5$ and $d_i=10$ for three values of the coupling strength $L_B$ ($\tau=1$). Lines show the median over $10$ random instances and shaded areas the range. The original paper uses $L_B=10$.}
 \label{fig:e3b}
 \end{figure}
 
-\paragraph{The quadratic game of the PEARL paper (Figure~\ref{fig:e3b}).} We generate the $5$-player game of Section~4.1 of \citep{yoon2025multiplayer} following their Appendix~D.1, at coupling strengths $L_B\in\{1,10,100\}$, which give median $\ell/\mu\approx13$, $1195$ and $1.2\times10^5$. The outcome is governed by $\ell/\mu$ against $R$, as in the fixed rotation game. For $\ell/\mu\approx13$ the game is easy and PEARL is better from $R=50$ on. In the original setting $L_B=10$, Algorithm~\ref{alg:two} is better on all $10$ seeds for every tested $R\le5000$, by more than a factor $100$ at $R=1000$ and $R=2000$, and the two methods tie at $R=10^4$. For $L_B=100$ PEARL reduces the squared residual by $10\%$ in $10^4$ rounds while Algorithm~\ref{alg:two} reduces it by a factor $270$. Both upper bounds hold in all $900$ runs. The seeds produce very similar games (each matrix is an average of $100$ random terms), so this experiment says little about variability across games.
+\paragraph{Quadratic games from \citep{yoon2025multiplayer}.} We then consider the $n$-player quadratic game from Section~4.1 of \citep{yoon2025multiplayer} with $n=5$, generated as described in their Appendix~D.1. Besides the original coupling strength $L_B=10$ we also use $L_B=1$ and $L_B=100$, which leads to $\ell/\mu\approx13$, $1195$ and $1.2\times10^5$ (medians). The results in Figure~\ref{fig:e3b} follow the same pattern as for the fixed two-player game. When $\ell/\mu\approx13$ the problem is well conditioned and PEARL is faster for all $R\ge50$. In the original setting, Algorithm~\ref{alg:two} was better on each of the $10$ instances for all tested $R\le5000$, with a median improvement of more than two orders of magnitude at $R=1000$ and $R=2000$, and at $R=10^4$ the medians of the two methods are nearly equal (each method is better on five instances). For $L_B=100$, PEARL decreases the squared residual by only about $10\%$ within $10^4$ rounds, whereas Algorithm~\ref{alg:two} decreases it by a factor of about $270$. The bounds of Theorems~\ref{thm:A} and~\ref{thm:B} held in all runs. We remark that the $10$ instances are quite similar to each other, since every matrix is an average of $100$ random terms, so the variability across instances is small.
 
-\paragraph{A problem without strong monotonicity (Figure~\ref{fig:e3c}).} We read the finite-sum cocoercive operator of Experiment~2 of \citep{yoon2026direct} ($d=200$, rank $199$) as a four-player game. Here $\mu=0$, QSM fails and the theory of \citep{yoon2025multiplayer} does not apply, while Theorems~\ref{thm:A} and~\ref{thm:B} hold in all $300$ runs. On this problem PEARL is better for every $R$, with a fitted slope of about $-2.5$ against $-1.9$ for Algorithm~\ref{alg:two}. The spectrum of $H$ is spread over five orders of magnitude and the initial error is spread over all eigendirections, so the unfavourable scale $\lambda\approx\ell/R$ carries little weight. Algorithm~\ref{alg:two} again attains $y\,(R+1)^2\to1$: on affine games its residual is essentially $\ell^2e_0^2/(R+1)^2$ whether the game is hard or easy. It does not exploit easy structure, which is why it loses here and wins on hard instances.
+\paragraph{An example with $\mu=0$.} Finally, we take the finite-sum cocoercive operator from Experiment~2 of \citep{yoon2026direct} ($d=200$, rank $199$) and interpret it as a game with four players (Figure~\ref{fig:e3c} in the appendix). This operator is not strongly monotone, so QSM does not hold and the results of \citep{yoon2025multiplayer} are not applicable, while Theorems~\ref{thm:A} and~\ref{thm:B} apply and were satisfied in all runs. On this problem PEARL is faster than Algorithm~\ref{alg:two} for every $R$; the fitted slopes in the log-log plot are about $-2.5$ and $-1.9$. A plausible explanation is that the eigenvalues of $H$ are spread over five orders of magnitude and the initial error has components along all eigenvectors, so that only a small part of it lies at the unfavourable scale $\lambda\approx\ell/R$. For Algorithm~\ref{alg:two} the value of $y\,(R+1)^2$ at $R=10^4$ is $0.99$, $1.22$ and $1.26$ for $\tau=1,5,20$. Thus on this problem, as on the previous ones, its residual behaves like $\ell^2e_0^2/(R+1)^2$ regardless of how difficult the instance is, and the method does not benefit from favourable structure in the way PEARL does.
 
-\section{Limitations and conclusion}
+\section{Conclusion}
 \label{sec:concl}
 
-Treating a communication round of PEARL as one operator turns multiplayer federated learning into a fixed-point problem. For self-quadratic costs and a cocoercive joint operator this operator is explicit and nonexpansive in a weighted norm, and Dual-OHM across rounds improves the worst-case guarantee on the squared residual from $O(1/R)$, which is tight for PEARL, to $O(1/R^2)$, without quasi-strong monotonicity and without extra communication.
+We studied deterministic multiplayer federated learning without quasi-strong monotonicity. For self-quadratic costs and a cocoercive joint gradient operator, we showed that a communication round of PEARL is a nonexpansive operator in a weighted norm, which allowed us to apply Dual-OHM across rounds and to improve the worst-case rate for the squared residual from $O(1/R)$ to $O(1/R^2)$ at the same communication cost. We also showed that both rates are attained.
 
-The limitations are the following. (i) The results are deterministic; the stochastic analysis of \citep{yoon2026direct} suggests an extension, but the noise accumulated over the local steps enters through $\St$ and is not covered here. (ii) Lemma~\ref{lem:formula} relies on Assumption~\ref{ass:B1}; for general convex $f_i$ the round is not an explicit preconditioned step and nonexpansiveness of $\cP$ is open. (iii) The advantage is a worst-case one: on well-conditioned games, or when the round budget exceeds roughly ten times $\ell/\mu$, plain PEARL is better, and the horizon $R$ must be fixed in advance. The factor ``ten'' is an empirical observation on three games, not a theorem. (iv) We do not know whether $1/R^2$ is the true worst case of Algorithm~\ref{alg:two} under Assumptions~\ref{ass:B1}--\ref{ass:B3}, nor whether the constant $16$ for $\tau>1$ can be reduced to $4$, as the experiments suggest. (v) All test problems are affine, and only the theoretical step size was used.
+Our work has several limitations. The analysis is restricted to the deterministic case. The results of \citet{yoon2026direct} suggest that a stochastic version may be possible, but the noise accumulated during the local steps is transformed by $\St$ and our argument does not cover it. Lemma~\ref{lem:formula} depends on Assumption~\ref{ass:B1}, and we do not know whether the round operator is nonexpansive for general convex $f_i$. As discussed above, the improvement concerns the worst case: PEARL is preferable on well-conditioned games and when the number of rounds is large compared with $\ell/\mu$ (in our experiments, beyond roughly ten times $\ell/\mu$), and Algorithm~\ref{alg:two} requires $R$ to be fixed in advance. The optimal constant in Theorem~\ref{thm:B} and its dependence on $\tau$ remain open, and we have not considered lower bounds over all algorithms with the same communication. Finally, our experiments only involve affine games and the theoretical step size.
 
 \bibliographystyle{plainnat}
 \bibliography{\here references}
