@@ -42,19 +42,19 @@ E2 checks: closed forms vs simulation, max rel. err 4.8e-11
   t=0.001,tau=1    guaranteed window [65, 10151] | observed window [5, 11841] (exceptions inside: 0; end points confirmed: True) | Alg2*(R+1)^2 at last R: 1.0000
   t=0.001,tau=5    guaranteed window [135, 8383] | observed window [5, 11839] (exceptions inside: 0; end points confirmed: True) | Alg2*(R+1)^2 at last R: 1.0008
   t=0.001,tau=20   guaranteed window [135, 8383] | observed window [5, 11839] (exceptions inside: 0; end points confirmed: True) | Alg2*(R+1)^2 at last R: 1.0010
-E3b L_B=1: mu=0.442 L=1.68 ell=5.8 ell/mu=13  (21s)
-E3b L_B=10: mu=0.442 L=15.97 ell=527.6 ell/mu=1195  (41s)
-E3b L_B=100: mu=0.442 L=159.60 ell=52706.7 ell/mu=119365  (62s)
-E3c seed 0 done (69s)
-E3c seed 1 done (74s)
-E3c seed 2 done (79s)
-E3c seed 3 done (85s)
-E3c seed 4 done (90s)
-E3c seed 5 done (95s)
-E3c seed 6 done (101s)
+E3b L_B=1: mu=0.442 L=1.68 ell=5.8 ell/mu=13  (20s)
+E3b L_B=10: mu=0.442 L=15.97 ell=527.6 ell/mu=1195  (39s)
+E3b L_B=100: mu=0.442 L=159.60 ell=52706.7 ell/mu=119365  (60s)
+E3c seed 0 done (65s)
+E3c seed 1 done (71s)
+E3c seed 2 done (77s)
+E3c seed 3 done (82s)
+E3c seed 4 done (88s)
+E3c seed 5 done (94s)
+E3c seed 6 done (100s)
 E3c seed 7 done (106s)
-E3c seed 8 done (112s)
-E3c seed 9 done (116s)
+E3c seed 8 done (111s)
+E3c seed 9 done (117s)
   E3b L_B=1 tau= 1: Thm A holds True (max value/bound 0.0478), Thm B holds True (max 0.41)
      R                 :        10        20        50       100       200       500      1000      2000      5000     10000
      PEARL median      :  1.29e-02  4.55e-03  2.15e-04  1.56e-06  9.23e-11  3.81e-23  2.72e-35  2.72e-35  2.72e-35  2.72e-35
