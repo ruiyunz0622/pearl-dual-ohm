@@ -10,6 +10,8 @@ Deterministic experiments behind the paper in `paper/` (PEARL vs Algorithm 2, ta
 | E3b | Quadratic n-player game of the PEARL-SGD paper, three coupling strengths | `e3_paper_examples.py` | `results/e3b_pearl_quadratic_game.json` | `figures/e3b_pearl_quadratic_game.png` |
 | E3c | Finite-sum cocoercive operator of the Dual-OHM paper (mu = 0) | `e3_paper_examples.py` | `results/e3c_finite_sum_cocoercive.json` | `figures/e3c_finite_sum_cocoercive.png` |
 
+The notebook `experiments/alg2_numerical_experiments.ipynb` contains all of this in one self-contained file (design, code, outputs, analysis). This folder holds the same code as scripts, with the raw results saved to disk.
+
 **`REPORT.md` (in Chinese) is the full write-up**: common setup, derivations needed by the experiments, design and results of each experiment, analysis of what the results mean, and limitations.
 
 ```
