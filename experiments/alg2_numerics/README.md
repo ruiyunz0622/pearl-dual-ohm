@@ -12,7 +12,7 @@ Deterministic experiments behind the paper in `paper/` (PEARL vs Algorithm 2, ta
 
 The notebook `experiments/alg2_numerical_experiments.ipynb` contains all of this in one self-contained file (design, code, outputs, analysis). This folder holds the same code as scripts, with the raw results saved to disk.
 
-**`REPORT.md` (in Chinese) is the full write-up**: common setup, derivations needed by the experiments, design and results of each experiment, analysis of what the results mean, and limitations.
+**`REPORT.md` is the full write-up**: common setup, derivations needed by the experiments, design and results of each experiment, analysis of what the results mean, and limitations.
 
 ```
 pip install -r requirements.txt
