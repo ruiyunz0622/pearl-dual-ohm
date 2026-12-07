@@ -32,23 +32,19 @@ PEARL and Decoupled SGDA assume the opponents stand still, and their savings rel
 
 Suppose the opponent just moved from ten to fourteen. PEARL uses fourteen at every step, while full prediction goes straight to eighteen and stays there. In our reading of Ghost, we move the prediction before each step, so we use fifteen, sixteen, seventeen and eighteen.
 
-## 8. A first check: two players chasing each other
-
-One player tries to lower the product and the other tries to raise it, so they chase each other around zero. PEARL spirals out for any positive move, while full prediction keeps the same safety limit as we add steps. Ghost gets closer to predicting half a move on average, and half or less is never enough in this game.
-
-## 9. Two experiments, one for each meaning of “acceleration”
+## 8. Two experiments, one for each meaning of “acceleration”
 
 We give each method its best tested step size and count rounds until the combined gradients shrink to one millionth of their starting size. First we hold the local step count fixed and make the players affect each other more strongly. Then we keep the same bowls with steep and flat directions and ask whether more local steps save rounds.
 
-## 10. Experiment 1: guessing the opponents reduces rounds
+## 9. Experiment 1: guessing the opponents reduces rounds
 
 In the first panel, raising coupling from three to thirty costs PEARL about 95 times as many rounds, while full prediction needs about a quarter more. At the strongest coupling, more steps slow Ghost down, while full prediction stays near 50 rounds. On the PEARL paper’s game with twenty local steps, full prediction cuts the count from about 26,270 to 556.
 
-## 11. Experiment 2: more local steps reduce rounds further
+## 10. Experiment 2: more local steps reduce rounds further
 
 Going from one to five local steps saves rounds for every method. Going from five to twenty saves Ghost just two more rounds, and the other methods save none. Ghost beats full prediction at five and twenty steps here, so no single rule wins everywhere.
 
-## 12. Limits and questions
+## 11. Limits and questions
 
 We tested only quadratics, used one draw each for G3 and G4, and followed our reading of Ghost without a general proof for these rules. Should we look for a Dual-OHM gain with noisy gradients or without strong monotonicity? For the paper due on the 15th, should we pursue opponent prediction or keep it for discussion, and what class of games would you accept?
 
@@ -71,3 +67,7 @@ Here the only thing that matters about the guesses is their average. Ghost appro
 ## Backup 5. How we counted rounds
 
 We tried 82 step sizes for each comparison and allowed up to 200,000 rounds per trial. We relaxed the step limit only for the bowl game, and an independent implementation matched all 90 successful runs in the original search. At twenty local steps on the PEARL game, the exact counts are 26,268 and 556.
+
+## Backup 6. Two players chasing each other
+
+Ghost’s safe limit falls from 0.58 to 0.30 as we go from one to twenty local steps. Full prediction keeps the same limit, while PEARL has no safe positive move in this game.

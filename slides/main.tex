@@ -297,39 +297,7 @@ Full prediction & $\theta_j=1$ & 18 & 18 & 18 & 18 \\
 \small In our reading of Ghost, the prediction advances before each gradient step.
 \end{frame}
 
-% 8. The strict limits in the table are rounded to two decimal places.
-\begin{frame}{A first check: two players chasing each other}
-\small
-In $\min_u\max_v uv$, one player varies $u$ to lower the product. The other varies $v$ to raise it.
-
-\smallskip
-This is pure rotation. Above the safe limit, the players spiral away from zero.
-
-\begin{center}
-\textbf{Largest safe move per round (larger is better)}\\[4pt]
-\begin{tabular}{@{}lccc@{}}
-\toprule
-Local steps per round ($\tau$) & $\tau=1$ & $\tau=5$ & $\tau=20$\\
-\midrule
-PEARL & Never safe & Never safe & Never safe\\[3pt]
-Ghost ramp & 0.58 & 0.50 & 0.30\\[3pt]
-Full prediction & 0.58 & 0.58 & 0.58\\
-\bottomrule
-\end{tabular}
-\end{center}
-More local steps shrink the safe range for Ghost. Full prediction keeps the same range.
-
-\smallskip
-With many steps, Ghost predicts about half the opponent's last move on average.
-Predicting half or less is never safe here.
-
-\medskip
-{\scriptsize
-Move $\beta=\alpha\tau|b|$, step size $\alpha$, coupling $b=1$. For a fixed prediction fraction $\theta>1/2$, the move is safe\\
-exactly when $0<\beta^2<(2\theta-1)/[(2\theta+1)\theta^2]$. Rounded limits, derived by hand and checked numerically.\par}
-\end{frame}
-
-% 9. The two main experiments are G2 and G3 from Experiment A, commit 7a90411.
+% 8. The two main experiments are G2 and G3 from Experiment A, commit 7a90411.
 \begin{frame}{Two experiments, one for each meaning of \textquotedblleft acceleration\textquotedblright}
 We count rounds until the players' combined gradients shrink to one millionth ($10^{-6}$) of their starting size. Each method uses its best tested step size.
 
@@ -355,7 +323,7 @@ The last rule always predicts 80\% of the opponent's previous move.
 \end{tabular}
 \end{frame}
 
-% 10. At one step, 24,886 / 263 = 94.62. Full prediction takes 34 then 43.
+% 9. At one step, 24,886 / 263 = 94.62. Full prediction takes 34 then 43.
 % Matched G4 at 20 steps: 26,268 versus 556. The baseline is rounded to tens.
 \begin{frame}{Experiment 1: guessing the opponents reduces rounds}
 \centering
@@ -368,7 +336,7 @@ At coupling 100, more steps slow Ghost down. Full prediction stays near 50 round
 PEARL's game (G4), 20 steps. Full prediction cuts the count from about 26,270 to 556.
 \end{frame}
 
-% 11. Relaxed G3 search, alpha < 2/L_max. Only Ghost improves from five to twenty.
+% 10. Relaxed G3 search, alpha < 2/L_max. Only Ghost improves from five to twenty.
 \begin{frame}{Experiment 2: more local steps reduce rounds further}
 \centering
 \makebox[\linewidth][c]{\includegraphics[width=1.075\linewidth]{fig2_local_steps.png}}
@@ -380,7 +348,7 @@ Going from 5 to 20 local steps saves at most two more rounds.\\[3pt]
 Ghost beats full prediction at 5 and 20 steps here. No rule wins everywhere.
 \end{frame}
 
-% 12
+% 11
 \begin{frame}{Limits and questions}
 \textbf{Limits}
 \begin{itemize}
@@ -490,5 +458,21 @@ An independent implementation matched all 90 original runs that reached the targ
 
 \bigskip
 The PEARL paper's game (G4) took 26,268 rounds with PEARL and 556 with full prediction at 20 local steps.
+\end{frame}
+% Backup 6. The strict limits in the table are rounded to two decimal places.
+\begin{frame}{Backup: two players chasing each other}
+\small
+\begin{center}
+\textbf{Largest safe move per round (larger is better)}\\[4pt]
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Local steps per round ($\tau$) & $\tau=1$ & $\tau=5$ & $\tau=20$\\
+\midrule
+PEARL & Never safe & Never safe & Never safe\\[3pt]
+Ghost ramp & 0.58 & 0.50 & 0.30\\[3pt]
+Full prediction & 0.58 & 0.58 & 0.58\\
+\bottomrule
+\end{tabular}
+\end{center}
 \end{frame}
 \end{document}
