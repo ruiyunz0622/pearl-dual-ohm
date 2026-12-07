@@ -149,12 +149,12 @@ It depends only on the product $\alpha\tau\le1/\ell$.\tabularnewline
 % The slide shows the full residual bound (8) at \alpha=1/L.
 % 4. PEARL uses gamma for the local step. Dual-OHM uses L for our ell.
 % Theorem 3.4 as printed has q/(2 tau). The remark further assumes q <= 1.
-\begin{frame}{What improves when gradients are noisy?}
+\begin{frame}{Can PEARL and Dual-OHM combine their gains with noise?}
 \small
-\setlength{\abovedisplayskip}{4pt}
-\setlength{\belowdisplayskip}{5pt}
-\setlength{\abovedisplayshortskip}{4pt}
-\setlength{\belowdisplayshortskip}{5pt}
+\setlength{\abovedisplayskip}{2pt}
+\setlength{\belowdisplayskip}{3pt}
+\setlength{\abovedisplayshortskip}{2pt}
+\setlength{\belowdisplayshortskip}{3pt}
 \textbf{\pearlref{7}{PEARL-SGD, Theorem 3.4}.}
 \quad (CVX), (SM), (BV), (QSM), (SCO)
 \[
@@ -163,12 +163,10 @@ It depends only on the product $\alpha\tau\le1/\ell$.\tabularnewline
 +\left(1+(\tau-1)\left((4+\sqrt3 q)\gamma\tau\Lmax+\frac{q}{2\tau}\right)\right)
 \frac{\gamma\sigma^2}{\mu\zeta}.
 \]
-\pearlref{8}{Remark.} For $q=\Lmax/\sqrt{\ell\mu}\le1$, the largest step is $\gamma=\Theta(1/(\ell\tau))$.
-\par
-The linear term barely changes. The noise term scales as
-$O\big(\frac1\tau+\frac{\Lmax}{\ell}\big)\frac{\sigma^2}{\ell\mu}$.
+\pearlref{8}{Remark.} For $q=\Lmax/\sqrt{\ell\mu}\le1$, $\gamma_{\max}\tau=\Theta(1/\ell)$.
+The noise term is $O\big(\frac1\tau+\frac{\Lmax}{\ell}\big)\frac{\sigma^2}{\ell\mu}$.
 
-\medskip
+\smallskip
 \textbf{\dualref{5}{S-Dual-OHM, Theorem 4.1}.}
 \quad Assumptions 3.1--3.2, $0<\alpha\le2/\ell$, fixed batch $B$
 \[
@@ -176,22 +174,28 @@ $O\big(\frac1\tau+\frac{\Lmax}{\ell}\big)\frac{\sigma^2}{\ell\mu}$.
   \le\mathbb E\norm{F(x_{N-1})}^2
   \le\frac{4\norm{x_0-\xs}^2}{\alpha^2N^2}+\frac{6\sigma^2}{B}.
 \]
-\textbf{\dualref{7}{S-Dual-OHM, Theorem 4.5 (8)}.}
-\quad $\mu$-strongly monotone, $\alpha=1/\ell$, $0\le k<N$
+% E2, left panel only. The source is 864 by 324 bp at 170 dpi.
+\begin{columns}[onlytextwidth,c]
+\begin{column}{.61\linewidth}
+\textbf{\dualref{7}{S-Dual-OHM, Theorem 4.5 (8)}.} With strong
+monotonicity, $\alpha=1/\ell$, $0\le k<N$, $e_0=\norm{x_0-\xs}$,
 \[
- \mathbb E\norm{F(x_k)}^2\le
- \frac{8\ell^2\norm{x_0-\xs}^2}{N^2}
- +\frac{64\ell^4}{\mu^2}e^{-k\mu/\ell}\norm{x_0-\xs}^2
- +\frac{\ell}{\mu}\frac{4\sigma^2}{B}.
+ \mathbb E\norm{F(x_k)}^2 \le
+ \left(\frac{8\ell^2}{N^2}+\frac{64\ell^4}{\mu^2}e^{-k\mu/\ell}\right)e_0^2
+ +\frac{4\ell\sigma^2}{\mu B}.
 \]
-At $\sigma=0$, PEARL's $(1-\mu/\ell)^R$ matches only the transient scale ($\tau=1$, $\gamma=1/\ell$).
+At $\sigma=0$, PEARL's $(1-\mu/\ell)^R$ matches the
+transient scale ($\tau=1$, $\gamma=1/\ell$).
 
 \smallskip
-{\small \href{https://arxiv.org/pdf/2201.11413\#page=6}{Park \& Ryu (2022)}. For a fixed contraction factor, Picard matches the worst-case exponent.\\
-\emph{[my reading, to be confirmed]}}
-
-\smallskip
-\textbf{Open question.} Can we combine both gains with stochastic gradients?
+\href{https://arxiv.org/pdf/2201.11413\#page=6}{Park \& Ryu (2022)}. For a fixed contraction factor,
+Picard matches the exponent. \emph{[my reading, to be confirmed]}
+\end{column}
+\begin{column}{.38\linewidth}
+\centering
+\includegraphics[width=\linewidth,trim=0 0 426bp 29bp,clip]{e2_fixed_game_window.png}
+\end{column}
+\end{columns}
 \end{frame}
 
 % 5. Zindari et al., Theorem 4.1 and Corollary 4.4 (pp. 5 and 7).
@@ -227,8 +231,217 @@ Without noise, larger $\tau$ saves rounds only if players can move farther despi
 Averaging reduces zero-mean noise. It does not remove the systematic bias of player drift.
 \end{frame}
 
-% Part 2 placeholder
-\begin{frame}[plain]
-  \centering\Large Part 2: today's exploration
+% Part 2. Today's exploration
+% 6. Cevher and Vu, (3.2), A=0, (3.3) and Theorem 3.3. The interpretation
+% requires B to depend only on opponents and C only on the player's own block.
+% DM-SP, Theorem 1, controls a convex-concave saddle gap, not our residual.
+\begin{frame}{Related work: what is known, what is open?}
+\small
+\begin{tabular}{@{}p{.272\linewidth}p{.304\linewidth}p{.354\linewidth}@{}}
+\toprule
+\textbf{Method} & \textbf{Opponent information} & \textbf{What is known?}\\
+\midrule
+\addlinespace[4pt]
+\raggedright \pearlref{8}{PEARL-SGD} and\newline
+\href{https://arxiv.org/pdf/2501.14652\#page=7}{Decoupled SGDA} &
+\raggedright Keep opponents at $s_p^{-i}$ for $\tau$ local steps. &
+\raggedright Gains with noise for PEARL, or without noise under weak coupling for Decoupled SGDA.\tabularnewline
+\addlinespace[6pt]
+\raggedright \href{https://arxiv.org/pdf/1908.05912\#page=8}{Cevher \& V\~u (2020)} &
+\raggedright One step. Reflect only the coupling at $2x_k-x_{k-1}$. &
+\raggedright Convergence for a monotone Lipschitz coupling and a cocoercive self term.\tabularnewline
+\addlinespace[6pt]
+\raggedright \href{https://arxiv.org/pdf/2501.14652\#page=43}{Ghost-SGDA}\newline (Decoupled, App.\ G) &
+\raggedright Update the prediction at each local step. &
+\raggedright Heuristic with experiments but no proof in the paper.\tabularnewline
+\addlinespace[6pt]
+\raggedright \href{https://arxiv.org/pdf/2605.18604\#page=9}{Luo, Rodomanov \& Stich (2026)} &
+\raggedright Regularized local solves and two exchanges per iteration. &
+\raggedright Coupling controls the communication bound for the saddle gap.\tabularnewline
+\addlinespace[4pt]
+\bottomrule
+\end{tabular}
+
+\bigskip
+\textbf{Our question.} How much should we predict as the local step count $\tau$ grows?
+\end{frame}
+
+% 7. Our reading of Appendix G accumulates one increment before each gradient.
+\begin{frame}{One family: where are the opponents frozen?}
+Each player starts at $s_p^i$. At local step $j=1,\ldots,\tau$, use opponents at
+\[
+  \widehat{s}_{p,j}^{\,-i}
+   =s_p^{-i}+\theta_j\big(s_p^{-i}-s_{p-1}^{-i}\big),
+   \qquad s_{-1}=s_0 .
+\]
+
+\bigskip
+\textbf{Example.} The opponent moved from $10$ to $14$. We take $\tau=4$ steps.
+
+\medskip
+\centering
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\textbf{Rule} & \textbf{Prediction} & $j=1$ & $j=2$ & $j=3$ & $j=4$\\
+\midrule
+\addlinespace[4pt]
+PEARL & $\theta_j=0$ & 14 & 14 & 14 & 14 \\[6pt]
+Ghost ramp & $\theta_j=j/\tau$ & 15 & 16 & 17 & 18 \\[6pt]
+Full prediction & $\theta_j=1$ & 18 & 18 & 18 & 18 \\
+\addlinespace[4pt]
+\bottomrule
+\end{tabular}
+
+\bigskip
+\raggedright
+\small In our reading of Ghost, the prediction advances before each gradient step.
+\end{frame}
+
+% 8. Strict stability means that both characteristic roots lie inside the unit disk.
+\begin{frame}{Does the amount of prediction matter? The simplest check}
+\textbf{G1.} Pure bilinear game $\displaystyle\min_u\max_v b\,u v$,\qquad
+$\beta=\alpha\tau |b|>0$.
+
+\medskip
+For constant $\theta\ge0$, the iterates converge to zero from every start if and only if
+\[
+ \theta>\tfrac12
+ \qquad\text{and}\qquad
+ \beta^2<\frac{2\theta-1}{(2\theta+1)\theta^2}.
+\]
+The Ghost ramp acts like $\displaystyle\theta=\frac{\tau+1}{2\tau}\longrightarrow\frac12$.
+
+\medskip
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Stability threshold for $\beta$} & $\tau=1$ & $\tau=5$ & $\tau=20$\\
+\midrule
+PEARL & None & None & None\\[3pt]
+Ghost ramp & 0.577 & 0.503 & 0.297\\[3pt]
+Full prediction & 0.577 & 0.577 & 0.577\\
+\bottomrule
+\end{tabular}
+\end{center}
+\small Hand derivation, checked numerically in G1. This game has no own curvature.
+\end{frame}
+
+% 9. Experiment A, commit 7a90411. Replay uses the selected strides, not a new search.
+\begin{frame}{Experiment A: design}
+How many rounds until $\displaystyle\frac{\norm{F(s_R)}}{\norm{F(s_0)}}\le10^{-6}$?
+\quad $\tau\in\{1,5,20\}$.
+
+\medskip
+Each method uses its best tested step size for each game and $\tau$.
+
+\bigskip
+\textbf{Methods}\quad PEARL, Ghost ramp, full prediction and constant $\theta=0.8$.
+
+\bigskip
+\begin{tabular}{@{}ll@{}}
+\textbf{G2} & Rotation with coupling $b\in\{1,3,10,30,100\}$\\[5pt]
+\textbf{G3} & Own curvature ranges from $1$ to $100$\\[5pt]
+\textbf{G4} & The five-player quadratic game from \pearlref{9}{PEARL-SGD}
+\end{tabular}
+
+\bigskip
+\textbf{Checks}\quad Exact PEARL match and agreement with the G1 thresholds.
+
+\smallskip
+An independent implementation reproduced all 90 original first-hit counts.
+\end{frame}
+
+% 10. Both G4 values use tau=20. The measured strides are 0.004083255
+% and 0.03715904, with ell = 515.854 and L_c = 15.665 on this draw.
+\begin{frame}{Result A: prediction reduces rounds}
+\centering
+\makebox[\linewidth][c]{\includegraphics[width=1.075\linewidth]{fig1_g2_rounds.png}}
+
+\medskip
+\small\makebox[\linewidth][c]{G4 ($\tau=20$). PEARL $\to$ full prediction, $26{,}268\to556$ rounds, max stable stride $2.11/\ell\to0.58/L_c$.}
+\end{frame}
+
+% 11. G3 only, relaxed cap. Each group uses the original 82-point search budget.
+% In order PEARL / Ghost / full prediction / 0.8, the three groups are
+% 206/185/185/186, 122/41/53/47 and 125/39/54/47.
+\begin{frame}{Results B and C: local steps and prediction rules}
+\centering
+G3. Rounds versus local steps with $\alpha<2/\Lmax$.
+
+\smallskip
+\includegraphics[width=\linewidth]{fig2_g3_rounds.png}
+
+\smallskip
+\small
+G2 ($b=100$). Ghost took $51\to999\to4{,}240$ rounds, full prediction $51\to50\to54$.
+
+\smallskip
+No rule won everywhere. Full prediction stayed within 39\% of the best at each $\tau$ in G2--G4.
+\end{frame}
+
+% 12
+\begin{frame}{Limits and questions}
+\textbf{Limits}
+\begin{itemize}
+\item Quadratic games only. One random draw each for G3 and G4.
+\item We have no general convergence proof for these prediction rules.
+\item The Ghost ramp follows our reading of the pseudocode.
+\end{itemize}
+\bigskip
+\textbf{Questions}
+\begin{enumerate}
+\setlength{\itemsep}{7pt}
+\item Where should we look for a Dual-OHM gain, with stochastic gradients or without strong monotonicity?
+\item Should we pursue opponent prediction for the paper due on the 15th, or keep it for discussion?
+\item Which problem class would you accept for the paper?
+\end{enumerate}
+\end{frame}
+
+% Backup slides for questions
+\begin{frame}{Backup: local gradient work in G3}
+\centering
+\includegraphics[height=.83\textheight,width=\linewidth,keepaspectratio]{fig3_g3_work.png}
+\end{frame}
+
+\begin{frame}{Backup: original G3 and G4 searches}
+\begin{columns}[onlytextwidth,c]
+\begin{column}{.395\linewidth}
+\textbf{Original step limit}
+\[
+ \alpha\le1/\Lmax .
+\]
+The G3 result in the main talk uses the relaxed limit
+$\alpha<2/\Lmax$.
+
+\bigskip
+\small
+An asterisk marks a stable step at the search limit.
+
+\medskip
+The best stride minimizes rounds. Each player takes $\tau R$ local steps.
+\end{column}
+\begin{column}{.59\linewidth}
+\centering
+\includegraphics[height=.835\textheight,width=\linewidth,keepaspectratio]{table_g3_g4.png}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Backup: rounds on the PEARL quadratic game (G4)}
+\centering
+First round with $\norm{F(s_R)}/\norm{F(s_0)}\le 10^{-6}$.
+
+\bigskip
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$\tau$ & PEARL & Ghost ramp & Full prediction & Constant $\theta=0.8$ \\
+\midrule
+\addlinespace[4pt]
+1  & 26,270 & 558 & 558 & 534\\[6pt]
+5  & 26,268 & 699 & 559 & 542\\[6pt]
+20 & 26,268 & 1,250 & 556 & 530\\
+\addlinespace[4pt]
+\bottomrule
+\end{tabular}
 \end{frame}
 \end{document}
