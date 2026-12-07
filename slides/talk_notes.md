@@ -16,13 +16,13 @@ The comment is right about where the rate comes from. In this step-size range, t
 
 First, can we reach the same accuracy in fewer rounds if we keep the number of local steps fixed? Second, can we save more rounds by increasing that number? Algorithm 2 improves the first guarantee, but the cap on alpha times tau leaves the second bound unchanged.
 
-## 4a. Can PEARL and Dual-OHM combine their gains with noise?
+## 4a. No noise, strong monotonicity: the same speed
 
-More local steps reduce part of PEARL’s noise term. With a fixed batch, Dual-OHM keeps its one-over-N-squared term alongside a noise floor. Can we combine those two gains?
+With one local step and the stated step size, PEARL’s contraction factor for squared distance is one minus mu over ell. Dual-OHM bounds the squared residual, and its decaying term has the same exponential scale. The other term depends on the number of steps we plan to take.
 
-## 4b. Without noise: the same speed
+## 4b. A concern: Algorithm 2 combines outputs of the same round map
 
-The first term depends on the planned run length, the second shrinks as we run, and the last disappears without noise. Under strong monotonicity, the shrinking term has the same exponential scale as PEARL, so this bound gives Algorithm 2 no faster rate. On the right, PEARL eventually overtakes Algorithm 2 in this game.
+Both methods use the same round map, so combining its outputs need not change the exponential rate, and the bound still depends on the planned number of rounds. On this fixed game, Algorithm 2 leads for round budgets from 5 through 894, and PEARL pulls ahead after that. Algorithm 2 gives a finite-round guarantee without requiring strong monotonicity.
 
 ## 5. A communication gain needs a long round to be safe
 
@@ -79,3 +79,7 @@ Ghost’s safe limit falls from 0.58 to 0.30 as we go from one to twenty local s
 ## Backup 7. Contractive maps
 
 My reading of Park and Ryu is that for a fixed contraction factor, Picard iteration matches the exponent. I still need to confirm that interpretation.
+
+## Backup 8. Stochastic setting
+
+More local steps reduce part of the noise term in the PEARL bound. With a fixed batch, S-Dual-OHM keeps its one-over-N-squared term alongside a noise floor.
