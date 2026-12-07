@@ -10,7 +10,7 @@ def require(test, message):
         raise AssertionError(message)
 
 
-def implementation_checks(instances):
+def implementation_checks(instances, *, relaxed=False):
     rng = np.random.default_rng(20261207)
     n0 = n1 = n_matrix = n_players = 0
     max_error = max_players = 0.
@@ -26,7 +26,11 @@ def implementation_checks(instances):
                 require(s.tobytes() == pearl[p].tobytes(), "M0 differs from PEARL")
                 n0 += 1
             for method in METHODS:
-                for h in (1e-4 / L, .25 / L, tau / own if own else 2 / abs(b)):
+                cap = tau / own if own else 2 / abs(b)
+                if relaxed:
+                    require(name == "G3", "Relaxed checks are G3 only")
+                    cap = tau * np.nextafter(2 / own, 0.)
+                for h in (1e-4 / L, .25 / L, cap):
                     M = round_map(game, h / tau, tau, method)
                     for _ in range(3):
                         x, z = rng.standard_normal((2, game.d))
@@ -77,11 +81,15 @@ def edge_check(g1):
     return dict(passed=True, cases=rows, max_absolute_error=max(r["error"] for r in rows))
 
 
-def validate(results):
+def validate(results, *, relaxed=False):
     """Recompute the recorded metrics from the per-stride outcomes."""
     for s, rows in results:
         require(len(rows) == 82, "Unexpected grid size")
-        require(all(r["alpha"] * s["L_max"] <= 1 + 1e-14 for r in rows), "Step cap")
+        if relaxed:
+            require(s["game"] == "G3" and all(0 < r["alpha"] < 2 / s["L_max"]
+                                                for r in rows), "Strict G3 step cap")
+        else:
+            require(all(r["alpha"] * s["L_max"] <= 1 + 1e-14 for r in rows), "Step cap")
         # Very near one, use the cancellation-free PEARL test in sweep.py.
         require(all(abs(r["rho"]-1) < 1e-12 or r["stable"] == (r["rho"] < 1)
                     for r in rows), "Spectral stability")

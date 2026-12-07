@@ -1,5 +1,6 @@
 """Draw Experiment A from the checked, per-configuration summaries."""
 import json
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -73,37 +74,35 @@ def g2(rows):
     finish(fig, "fig1_g2_rounds.png")
 
 
-def g3(rows, field, number, heading, ylabel, name):
-    """Print the precise values alongside the lines, including any exact ties."""
-    fig = plt.figure(figsize=(10.2, 4.8))
-    fig.text(0.032, 0.91, f"G3. {heading}", weight="bold", color=INK, fontsize=14)
-    ax = fig.add_axes([0.103, 0.19, 0.446, 0.635])
-    data = {m: [rows["G3", None, tau, m][field] for tau in TAUS] for m in STYLES}
-    curves(ax, TAUS, data)
-    ax.set_xlim(0, 21)
-    ax.set_ylim(bottom=0)
-    ax.yaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
-    ax.set_ylabel(ylabel)
-    ax.set_xlabel(r"Local steps per round $\tau$")
-    table = fig.add_axes([0.58, 0.25, 0.396, 0.52])
-    table.set(xlim=(0, 1), ylim=(0, 1))
-    table.axis("off")
-    cols = (0.59, 0.78, 0.98)
-    table.text(0.012, 0.933, "Method", color=MUTED, fontsize=9)
-    for x, tau in zip(cols, TAUS):
-        table.text(x, 0.933, rf"$\tau={tau}$", ha="right", color=MUTED, fontsize=9)
-    for i, ((key, style), label) in enumerate(zip(STYLES.items(), LABELS)):
-        y = 0.79 - 0.205 * i
-        table.axhline(y + 0.095, color=GRID, lw=0.8)
-        table.plot([0.015, 0.055, 0.095], [y]*3, markevery=[1], markerfacecolor="none",
-                   markeredgewidth=1.25, **style)
-        table.text(0.119, y, label, va="center", color=INK, fontsize=9)
-        for x, v in zip(cols, data[key]):
-            table.text(x, y, count(v), va="center", ha="right", color=INK, fontsize=10)
-    note = "All methods use the same game and starting point. Each method and local step count has its own stride search."
-    if any(None in values for values in data.values()):
-        note = "A dash in the table means no tested stride reached the target within the round budget."
-    fig.text(0.032, 0.038, note, fontsize=9, color=MUTED)
+def g3(pairs, field, number, heading, ylabel, name):
+    """Use the same scale in both panels and print the counts beneath each."""
+    fig, axes = plt.subplots(1, 2, figsize=(10.6, 6.0), sharey=True)
+    fig.subplots_adjust(left=0.09, right=0.97, top=0.77, bottom=0.39, wspace=0.13)
+    fig.text(0.033, 0.932, f"G3. {heading}", weight="bold", color=INK, fontsize=15)
+    caps = [("original", r"Original   $\alpha L_{\max}\leq 1$"),
+            ("relaxed", r"Relaxed   $\alpha L_{\max}<2$")]
+    for ax, (key, title) in zip(axes, caps):
+        rows = {(r[key]["method"], r[key]["tau"]): r[key] for r in pairs}
+        data = {m: [rows[m, tau][field] for tau in TAUS] for m in STYLES}
+        curves(ax, TAUS, data)
+        ax.set_title(title, loc="left", fontsize=11, color=INK, pad=10)
+        ax.set_xlim(0, 21)
+        ax.set_ylim(bottom=0)
+        ax.set_xlabel(r"Local steps per round $\tau$", fontsize=10)
+        ax.yaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
+        table = ax.table(cellText=[[m] + [count(v) for v in data[m]] for m in STYLES],
+                         colLabels=["Method"] + [rf"$\tau={t}$" for t in TAUS],
+                         cellLoc="right", colLoc="right", bbox=[0, -0.91, 1, 0.61])
+        table.auto_set_font_size(False)
+        for (i, j), cell in table.get_celld().items():
+            cell.visible_edges = "B"
+            cell.set_edgecolor(GRID)
+            cell.set_linewidth(0.7)
+            color = MUTED if not i else (STYLES[list(STYLES)[i-1]]["color"] if not j else INK)
+            cell.set_text_props(color=color, fontsize=9.5, ha="right" if j else "left")
+    axes[0].set_ylabel(ylabel)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="upper left",
+               bbox_to_anchor=(0.021, 0.915), frameon=False, ncol=4, fontsize=9.5)
     finish(fig, f"fig{number}_g3_{name}.png")
 
 
@@ -154,14 +153,19 @@ def grid_table(rows):
 
 
 def main():
+    FIGURES.mkdir(exist_ok=True)
+    pairs = json.loads((HERE / "results" / "g3_caps.json").read_text())["comparisons"]
+    g3(pairs, "rounds", 2, "Communication rounds under two step limits",
+       "Fewest communication rounds $R$", "rounds")
+    g3(pairs, "local_steps", 3, "Gradient work under two step limits",
+       r"Local steps per player $\tau R$", "work")
+    if "--g3-only" in sys.argv:
+        return
     with (HERE / "results" / "summary.json").open() as f:
         summary = json.load(f)
     rows = {(r["game"], r["b"] if r["game"] == "G2" else None, r["tau"], r["method"]): r
             for r in summary}
-    FIGURES.mkdir(exist_ok=True)
     g2(rows)
-    g3(rows, "rounds", 2, "Communication rounds by local step count", "Fewest communication rounds $R$", "rounds")
-    g3(rows, "local_steps", 3, "Local gradient work by local step count", r"Local steps per player $\tau R$", "work")
     grid_table(rows)
 
 

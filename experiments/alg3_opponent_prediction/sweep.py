@@ -9,10 +9,13 @@ from core import METHODS, TAUS, RESULTS, bounds, radius, round_map, trajectory
 N_COARSE, N_BEST, N_EDGE = 60, 12, 10
 
 
-def search(job):
+def search(job, *, relaxed=False):
     label, b, game, s0, method, tau = job
     L, own = bounds(game)
-    cap = tau / own if own else 2 / abs(b)
+    if relaxed and label != "G3":
+        raise ValueError("The relaxed local-step range is specific to G3")
+    step_max = np.nextafter(2 / own, 0.) if relaxed else (1 / own if own else None)
+    cap = tau * step_max if relaxed else (tau / own if own else 2 / abs(b))
     initial = game.F(s0)
     initial_squared = initial @ initial
     error0 = s0 - np.linalg.solve(game.H, -game.a)
@@ -21,7 +24,7 @@ def search(job):
     def evaluate(h, stage):
         h = float(h)
         if h not in trials:
-            alpha = min(h / tau, 1 / own) if own else h / tau
+            alpha = min(h / tau, step_max) if own else h / tau
             M = round_map(game, alpha, tau, method)
             rho = radius(M)
             record = trajectory(M, game.H, error0, initial_squared)
@@ -95,7 +98,7 @@ def run_jobs(batch):
         return list(pool.map(search, batch))
 
 
-def write_runs(results):
+def write_runs(results, *, suffix=""):
     """Keep the twelve configurations for a given instance in a single file."""
     batches = {}
     for summary, rows in results:
@@ -113,4 +116,4 @@ def write_runs(results):
             chunks.append('  {"summary": ' + encode(item["summary"]) +
                           ', "trials": [\n    ' + trials + '\n  ]}')
         text = "[\n" + ",\n".join(chunks) + "\n]\n"
-        (RESULTS / (name + ".json")).write_text(text, encoding="utf-8")
+        (RESULTS / (name + suffix + ".json")).write_text(text, encoding="utf-8")

@@ -2,15 +2,15 @@
 
 PEARL-Dual-OHM project · Deterministic quadratic games · 7 December 2026
 
-**All four self-checks passed.** The full search covered 96 configurations and 7,872 stride trials. Every selected first hit was reproduced by literal local updates. The [executed notebook](experiment_a.ipynb) runs the experiment and displays the figures. The [summary](results/summary.json) includes the full-precision values behind every table.
+**All four self-checks passed.** The original search covered 96 configurations and 7,872 stride trials. Every selected first hit was reproduced by literal local updates. The [executed notebook](experiment_a.ipynb) runs the experiment and displays the figures. The [summary](results/summary.json) covers the original grid. The [G3 follow-up](results/g3_caps.json) compares both step limits and verifies all 24 first hits.
 
 ## 1. Question
 
 | Question | Comparison | Observation on these instances |
 |---|---|---|
 | A. Does prediction reduce rounds at the same local budget? | Vary coupling in G2 and check a five-player example in G4. | All three prediction rules reached the target sooner than PEARL where both reached it. At the strongest rotation, only the prediction rules reached it within budget. |
-| B. Do more local steps help further? | Hold the game and prediction rule fixed in G3. Count both exchanges and gradient steps. | Moving from 5 to 20 local steps reduced rounds for each prediction rule. It increased local work for all three. |
-| C. Which prediction rule uses the fewest rounds? | Compare the three schedules at each local budget in G3. Check whether the ranking carries over to G2 and G4. | All three tied at 5 steps in G3. At 20 steps the ramp led in G3, the full prediction led on the strongest rotations, and the 0.8 rule led in G4. |
+| B. Do more local steps help further? | Hold the game and prediction rule fixed in G3. Count both exchanges and gradient steps. | With the relaxed step limit, only M1 saved rounds from 5 to 20 steps (41 to 39). M2 and M3 gained no further savings. All four methods used more gradients. |
+| C. Which prediction rule uses the fewest rounds? | Compare the three schedules at each local budget in G3. Check whether the ranking carries over to G2 and G4. | The three-way tie at 5 steps depended on the original limit. With the relaxed limit the ramp led G3 at 5 and 20 steps. Full prediction led on the strongest rotations and the 0.8 rule led in G4. |
 
 ## 2. Model
 
@@ -47,6 +47,12 @@ G3 uses NumPy's default generator with seed 767, sign-normalized Gaussian QR dra
 3. **Refine the two quantities separately.** Add 12 log-spaced interior points between the two neighbors of the best coarse stride, using a one-sided interval at an endpoint. If no trial reached the target, center this refinement at the smallest spectral radius. Add ten geometric bisections between the largest stable sample and its next neighbor. If no edge is bracketed, sample ten interior points in the first or last coarse interval as appropriate. Each search has 82 distinct strides.
 4. **Measure the first hit.** At every integer round compute $r_p=\|F(s_p)\|_2/\|F(s_0)\|_2$. Stop at $r_p\le10^{-6}$ (reached), $r_p>10^6$ (diverged), or 200,000 rounds (not reached). The threshold uses the norm, not its square. A timeout need not mean instability. We keep non-hits in the raw records. If every stride fails, the best stride, rounds, work and contraction are null.
 5. **Count communication and compute.** Choose the smallest first-hit count $R$ over all sampled strides. Ties go to the smaller stride. Charge $\tau R$ local gradients **per player** for that run. For $m=\lceil R/5\rceil$, the reported tail factor is $(r_R/r_{R-m})^{1/m}$, the geometric mean of the last $m$ residual ratios. It describes this trajectory and need not equal its spectral radius. Search and offline residual evaluations are excluded from the work counts.
+
+### G3 follow-up on the local step limit
+
+Repeat only G3 with the original $\alpha\le 1/L_{\max}$ and the relaxed $\alpha<2/L_{\max}$, where $L_{\max}=100$ up to roundoff. Use the largest float64 value below $2/L_{\max}$ as the relaxed endpoint. The upper bound controls the local own-block step. The coupled round can still be unstable. Keep the seed, matrix, start, stopping rule and 60 + 12 + 10 search budget fixed. The new upper endpoint moves the log grid, so the two 82-point searches need not sample the same strides.
+
+To separate a change in admissible steps from a change in sampling, pool both grids for each method and budget and apply each limit to that same pool. Also check 150 evenly spaced values of $\alpha L_{\max}$ from 1.850 to 1.999 at $\tau=1$ for each method. The 600 diagnostic trials are separate from the primary comparisons. The original and relaxed searches each cover 12 configurations and 984 trials. All 12 original winners matched the archived round and work counts and their strides agreed to numerical precision. Literal local updates reproduced all 24 first hits. G1, G2 and G4 retain their original results.
 
 ### Computing and checking a round
 
@@ -120,21 +126,42 @@ For G1, $\beta=h|b|$. The upper boundary for constant $\theta>1/2$ satisfies $\b
 
 ### B. Does increasing the local budget save further rounds?
 
-![Figure 2. G3 rounds versus local steps, with the counts for all methods.](figures/fig2_g3_rounds.png)
+**G3 on the same draw.** The original limit was binding for all four methods at one and five steps. Every relaxed winner at those budgets used a step above the old limit. At 20 steps all four relaxed winners were already feasible under the original limit. Each column below uses the best of 82 tested strides per configuration. Work counts gradients per player.
 
-**G3.** Even PEARL improved when moving from one to five local steps, falling from 384 to 123 rounds. It then took 125 rounds at 20 steps. All three prediction rules reached the target in 73 rounds at five steps. At 20 steps they used 40 to 54 rounds. The search cap helps explain the change. At one and five steps, all four winners used the largest allowed stride, 0.01 and 0.05 respectively. At 20 steps the cap rose to 0.20. PEARL still selected a stride near 0.05, whereas the prediction rules selected strides between 0.06775 and 0.09168.
+| $\tau$ | Method | Original $R$ | Relaxed $R$ | Original $\tau R$ | Relaxed $\tau R$ | Relaxed best $\alpha L_{\max}$ |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | M0 | 384 | 206 | 384 | 206 | 1.9105 |
+| 1 | M1 | 367 | 185 | 367 | 185 | 1.9490 |
+| 1 | M2 | 367 | 185 | 367 | 185 | 1.9490 |
+| 1 | M3 | 368 | 186 | 368 | 186 | 1.9490 |
+| 5 | M0 | 123 | 122 | 615 | 610 | 1.0330 |
+| 5 | M1 | 73 | 41 | 365 | 205 | 1.7664 |
+| 5 | M2 | 73 | 53 | 365 | 265 | 1.3741 |
+| 5 | M3 | 73 | 47 | 365 | 235 | 1.5494 |
+| 20 | M0 | 125 | 125 | 2,500 | 2,500 | 0.2657 |
+| 20 | M1 | 40 | 39 | 800 | 780 | 0.4707 |
+| 20 | M2 | 54 | 54 | 1,080 | 1,080 | 0.3419 |
+| 20 | M3 | 47 | 47 | 940 | 940 | 0.3912 |
 
-![Figure 3. G3 total gradient steps per player at the fastest tested stride.](figures/fig3_g3_work.png)
+![Figure 2. Original and relaxed G3 round counts at one, five and twenty steps.](figures/fig2_g3_rounds.png)
 
-**Work per player.** M2 went from 367 rounds and 367 local steps to 73 rounds and 365 steps. Five local steps saved almost four out of every five exchanges with virtually unchanged gradient work. Going from 5 to 20 saved another 19 rounds but raised work from 365 to 1,080 steps. M1 needed 800 local steps for its 40-round run. Whether that trade is attractive depends on the cost of an exchange relative to local computation.
+**From 1 to 5 steps.** With the original limit, Algorithm 3 (M2) went from 367 to 73 rounds and from 367 to 365 gradients per player. The roughly 80% communication saving at nearly constant work depended on that limit. With the relaxed limit, M2 went from 185 to 53 rounds and from 185 to 265 gradients. That saves 132 exchanges (71.4%) at a cost of 80 additional gradients per player (43.2%).
+
+**From 5 to 20 steps.** Under the original limit all three predictors saved rounds. Under the relaxed limit only the Ghost ramp (M1) improved, from 41 to 39 rounds, while its work rose from 205 to 780 gradients. M2 went from 53 to 54 rounds and from 265 to 1,080 gradients. M3 stayed at 47 rounds and M0 went from 122 to 125. The data give no evidence of further communication savings for M2 at 20 steps.
+
+![Figure 3. G3 gradient counts per player under both local step limits.](figures/fig3_g3_work.png)
+
+**Grid sensitivity.** At 20 steps M1 took 40 rounds on the original grid and 39 on the relaxed grid. The 39-round stride $h\approx0.094134$ also satisfies the old bound $h\le0.20$. On the pooled candidates both limits give 39. All other pooled counts agree with their respective primary columns.
+
+At one step the relaxed grid gives M0 206 rounds at $\alpha\approx0.019105$. The independent rerun reported 205 and agreed on the other 11 counts. The [finer check](results/g3_tau1_probe.json) gives 206, 205 and 204 rounds at $\alpha\approx0.0191,0.0192,0.0193$ respectively. The best counts on that diagnostic grid were 204, 184, 184 and 185 in M0–M3 order. Differences of one or two rounds can depend on where the grid lands.
 
 ### C. Which prediction rule uses the fewest rounds?
 
-**On G3**, M1 and M2 tied at 367 rounds with one step, one round ahead of M3. All three tied at five. At 20 the order was M1 (40), M3 (47), M2 (54). The ramp had the largest sampled stable stride of the three at that budget. Stability alone was insufficient to rank methods. For instance, M0 also had a larger stable stride than M2 but needed more than twice as many rounds.
+**On G3**, M1 and M2 coincide at one step. At five steps the original limit produced a three-way tie at 73. The relaxed limit separated M1 (41), M3 (47) and M2 (53). At 20 steps the same ordering held under both limits.
 
 **Across games**, the order changed. At $b=100$ in G2, M1 went from 51 to 999 to 4,240 rounds as the budget increased. M2 took 51, 50 and 54 rounds. At $b=1$, M1 led for five and 20 steps. In G4, M3 led throughout. Small differences of a few rounds should be interpreted in light of the finite grids.
 
-### G3 and G4 measurements
+### G3 and G4 measurements under the original limit
 
 [View the formatted table](figures/table_g3_g4.png). The star marks a stable search cap. The last column estimates residual contraction over the final fifth of the selected run. The local step count is per player. All strides are $h=\alpha\tau$.
 
@@ -167,7 +194,7 @@ For G1, $\beta=h|b|$. The upper boundary for constant $\theta>1/2$ satisfies $\b
 
 ## 6. What the experiment shows and what it does not show
 
-These runs distinguish the effect of predicting opponents at a fixed local budget from the effect of increasing that budget. The two effects can differ even on the same game. G4 showed large savings from prediction, but raising M1's budget from one to 20 steps more than doubled its round count. In G3 all three prediction rules saved additional rounds.
+These runs distinguish the effect of predicting opponents at a fixed local budget from the effect of increasing that budget. The two effects can differ even on the same game. G4 showed large savings from prediction, but raising M1's budget from one to 20 steps more than doubled its round count. In G3, M2 saved rounds from one to five steps under both limits. Its apparent further gain at 20 steps disappeared when we relaxed the limit.
 
 - All games are deterministic and quadratic. G3 and G4 each use one draw. This experiment provides no proof of convergence, universal ranking, stochastic guarantee or estimate of variability across seeds.
 - G1 validates the implementation only. M1 is conditional on the stated reading of Ghost-SGDA. Algorithm 2 is outside the comparison.
@@ -184,12 +211,13 @@ bash run_all.sh --checks-only
 bash run_all.sh
 ```
 
-The full command repeats all four checks before running comparisons. Alternatively, run all cells of [experiment_a.ipynb](experiment_a.ipynb) from this directory or the repository root. Both routes regenerate the raw results and figures. Floating-point values close to a boundary may vary with the numerical libraries.
+For the follow-up alone, run `bash run_all.sh --g3-only`. It reads the archived G3 inputs and baseline, repeats both G3 searches and the diagnostic, and redraws Figures 2 and 3. The full command repeats all four checks before running comparisons and includes the follow-up. The [notebook](experiment_a.ipynb) defaults to the G3 follow-up and reads the archived results for the other games. Set `G3_ONLY = False` to regenerate the entire experiment from this directory or the repository root. Floating-point values close to a boundary may vary with the numerical libraries.
 
 | File | Contents |
 |---|---|
 | [core.py](core.py), [checks.py](checks.py) | Games, literal and matrix updates, stopping logic, validation and winner replay |
 | [sweep.py](sweep.py), [experiment.py](experiment.py), [run_all.sh](run_all.sh) | Search, driver and command-line entry point |
+| [g3_caps.py](g3_caps.py), [comparison and checks](results/g3_caps.json), [relaxed trials](results/G3_relaxed.json), [one-step diagnostic](results/g3_tau1_probe.json) | G3 under both limits, pooled comparisons, raw relaxed grid and supplemental trials |
 | [plots.py](plots.py) | Figures and table from the saved summary |
 | [G1](results/G1.json), G2 at [1](results/G2_b1.json), [3](results/G2_b3.json), [10](results/G2_b10.json), [30](results/G2_b30.json), [100](results/G2_b100.json), [G3](results/G3.json), [G4](results/G4.json) | Twelve searches per instance. Each contains the summary and 82 trials sorted by stride. |
 | [Summary](results/summary.json), [design](results/design.json), [checks](results/checks.json), [replay](results/replay.json) | Selected runs, exact input arrays, validation evidence and first-hit verification |
