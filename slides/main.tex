@@ -1,0 +1,201 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\usepackage{amsmath,amssymb,booktabs}
+
+% Notation follows paper/main.tex. Theorem labels link to the full statements.
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\norm}[1]{\|#1\|}
+\newcommand{\wnorm}[1]{\|#1\|_{S_\tau^{-1}}}
+\newcommand{\St}{S_\tau}
+\newcommand{\Lmax}{L_{\max}}
+\newcommand{\xs}{x^\star}
+\DeclareMathOperator{\blockdiag}{blockdiag}
+\newcommand{\draftref}[2]{\href{https://github.com/ruiyunz0622/pearl-dual-ohm/blob/e5230b1a3277b2a8c79715c19ec0986e80df3777/paper/main.tex\#L#1}{#2}}
+\newcommand{\pearlref}[2]{\href{https://arxiv.org/pdf/2501.08263v2\#page=#1}{#2}}
+\newcommand{\dualref}[2]{\href{https://arxiv.org/pdf/2608.12043v1\#page=#1}{#2}}
+
+\title{Accelerating Communication Rounds in\\Multiplayer Federated Learning with Dual-OHM}
+\author{Ruiyun Zhang}
+\institute{Department of Applied Mathematics and Statistics\\Johns Hopkins University}
+\date{}
+
+\begin{document}
+
+% 0
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% 1. Exact inequalities from the draft, including both bounds in each chain.
+\begin{frame}{Algorithm 2 and its worst-case guarantees}
+\small
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{5pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\textbf{One round.} Each player fixes the opponents at $s^{-i}$ for $\tau$ steps.
+\[
+ y^i_0=s^i,\qquad
+ y^i_{j+1}=y^i_j-\alpha\,\nabla_{x^i}f_i\big(y^i_j;\,s^{-i}\big),
+ \quad j=0,\dots,\tau-1,\qquad \cP(s)=y_\tau .
+\]
+\begin{tabular}{@{}ll@{}}
+  PEARL & $s_{p+1}=\cP(s_p)$ \\[3pt]
+  \draftref{138}{Algorithm 2} &
+  $s_{p+1}=s_p+\dfrac{N-p-1}{N-p}\big[\cP(s_p)-\cP(s_{p-1})\big],
+  \quad N=R+1,\quad \cP(s_{-1}):=s_0$
+\end{tabular}
+
+\medskip
+\textbf{No strong monotonicity required.} Self-quadratic costs, $1/\ell$-cocoercive $F$,
+$F(\xs)=0$. \par $\alpha\tau\ell\le1$, \quad
+$e_0=\norm{s_0-\xs}$, \ $E_0=\wnorm{s_0-\xs}^2$.
+\[
+\begin{array}{@{}ll@{}}
+\text{\draftref{204}{Theorem A} (PEARL), }R\ge0 &
+\displaystyle \norm{F(s_R)}^2\le\frac{2\ell E_0}{\alpha(2-\alpha\tau\ell)(R+1)}\le\frac{4\,\ell\,e_0^2}{\alpha\tau\,(R+1)}\\[8pt]
+\text{\draftref{213}{Theorem B} (Algorithm 2), }R\ge1 &
+\displaystyle \norm{F(s_R)}^2\le\frac{8E_0}{\alpha^2\tau\,(R+1)^2}\le\frac{16\,e_0^2}{\alpha^2\tau^2\,(R+1)^2}\\[8pt]
+\text{\draftref{256}{Theorem C} (PEARL on }G_R\text{), }R\ge1 &
+\displaystyle \norm{F(s_R)}^2\ge\frac{\ell^2e_0^2}{R+1}\Big(\frac R{R+1}\Big)^R\ge\frac{\ell^2e_0^2}{e\,(R+1)}
+\end{array}
+\]
+At $\tau=1$, $16$ improves to $4$ in B.
+\quad For each $R$, a different $G_R$ gives $\Theta(1/R)$ at $\alpha\tau=1/\ell$.
+\end{frame}
+
+% \begin{theorem}[PEARL]\label{thm:A}
+% Let $s_{p+1}=\cP(s_p)$. For every $R\ge0$,
+% \[
+% \norm{F(s_R)}^2\le\frac{2\ell E_0}{\alpha(2-\alpha\tau\ell)(R+1)}\le\frac{4\,\ell\,e_0^2}{\alpha\tau\,(R+1)} .
+% \]
+% \end{theorem}
+
+% \begin{theorem}[Algorithm~\ref{alg:two}]\label{thm:B}
+% For Algorithm~\ref{alg:two} with $R\ge1$,
+% \[
+% \norm{F(s_R)}^2\le\frac{8E_0}{\alpha^2\tau\,(R+1)^2}\le\frac{16\,e_0^2}{\alpha^2\tau^2\,(R+1)^2} .
+% \]
+% For $\tau=1$ the constant $16$ can be replaced by $4$.
+% \end{theorem}
+
+% \begin{theorem}[Lower bound for PEARL]\label{thm:C}
+% Let $\ell>0$, $e_0>0$, $R\ge1$, and let $G_R$ be the game \eqref{eq:example} with $a=\ell/(R+1)$ and $b=\ell\sqrt R/(R+1)$. $G_R$ satisfies Assumptions~\ref{ass:B1}--\ref{ass:B3} with cocoercivity constant exactly $\ell$, and for every $\tau\ge1$, every $\alpha$ with $\alpha\tau\ell\le1$ and every $s_0$ with $\norm{s_0-\xs}=e_0$, PEARL satisfies
+% \[
+% \norm{F(s_R)}^2\ge\frac{\ell^2e_0^2}{R+1}\Big(\frac R{R+1}\Big)^R\ge\frac{\ell^2e_0^2}{e\,(R+1)} .
+% \]
+% \end{theorem}
+
+% 2
+\begin{frame}{\textquotedblleft The local updates could be replaced by anything.\textquotedblright}
+\textbf{\draftref{168}{Lemma 1}.} For self-quadratic costs, $D=\blockdiag(A_1,\dots,A_n)$ and
+\[
+   \cP(s)=s-\alpha\,\St\,F(s),\qquad
+   \St=\sum_{j=0}^{\tau-1}(I-\alpha D)^j .
+\]
+\textbf{\draftref{190}{Proposition 4}.} If $\alpha\tau\Lmax\le1$, then
+\[
+ \frac{\tau}{2}I\preceq\St\preceq\tau I,\qquad
+ \frac{\alpha\tau}{2}\norm{F(s)}\le\norm{s-\cP(s)}\le\alpha\tau\norm{F(s)} .
+\]
+One round has the scale of a single step $s-\alpha\tau F(s)$.
+
+\medskip
+At $\tau=1$, Algorithm 2 is exactly Dual-OHM on $I-\alpha F$.
+
+At $\tau>1$, the same rate holds up to constants.
+
+\medskip
+\textbf{The rate comes from Dual-OHM.} The round map must be nonexpansive.
+\end{frame}
+
+% 3
+\begin{frame}{Two meanings of acceleration}
+\centering
+\begin{tabular}{@{}p{.22\linewidth}p{.295\linewidth}p{.41\linewidth}@{}}
+\toprule
+\textbf{Goal} & \textbf{What changes?} & \textbf{Algorithm 2} \\
+\midrule
+\addlinespace[5pt]
+\raggedright Faster per round &
+\raggedright Fewer rounds at fixed $\tau$ for the same accuracy &
+\raggedright $O(1/R)$ to $O(1/R^2)$ in the worst case without assuming strong monotonicity\tabularnewline
+\addlinespace[10pt]
+\raggedright Communication\newline advantage &
+\raggedright Fewer rounds as $\tau$ grows for the same accuracy &
+\raggedright No gain in the bound.\newline
+It depends only on the product $\alpha\tau\le1/\ell$.\tabularnewline
+\addlinespace[5pt]
+\bottomrule
+\end{tabular}
+\end{frame}
+
+% Source checks for slide 4. Linked labels open the published statements.
+% PEARL, Theorem 3.4, pp. 7-8. Assume (CVX), (SM), (BV), (QSM) and (SCO) hold.
+% 0 < \gamma_k \equiv \gamma \le 1/(\ell\tau+2(\tau-1)L_{\max}\sqrt{\kappa}),
+% \kappa=\ell/\mu, q=L_{\max}/\sqrt{\ell\mu}, \sigma^2=\sum_i\sigma_i^2,
+% \zeta=2-\gamma\ell\tau-2(\tau-1)\gamma L_{\max}\sqrt{\kappa/3}>0.
+% Remark, at the upper endpoint and q <= 1:
+% E||x_{\tau R}-x^\star||^2 <= (1-\gamma\tau\mu)^R||x_0-x^\star||^2
+%                             + O(1/\tau+L_{\max}/\ell)\sigma^2/(\ell\mu).
+% S-Dual-OHM, Theorem 4.1, p. 5. A root, an unbiased oracle with bounded
+% variance and cocoercivity in expectation are required. |B_k| = B at each k.
+% Theorem 4.5, p. 7. A root, Assumption 3.1, 1/L-cocoercivity and mu-strong
+% monotonicity. The first bound (7) compares x_k with the deterministic y_{N-1}.
+% For 0 < \alpha < 2/L and \gamma=\sqrt{1-\alpha\mu(2-\alpha L)}, it gives
+% E||x_k-y_{N-1}||^2 <= 2((1+\gamma)/(1-\gamma))^2 \gamma^{2k}||x_0-x^\star||^2
+%                        + 2\alpha^2\sigma^2/(B(1-\gamma^2)).
+% The slide shows the full residual bound (8) at \alpha=1/L.
+% 4. PEARL uses gamma for the local step. Dual-OHM uses L for our ell.
+% Theorem 3.4 as printed has q/(2 tau). The remark further assumes q <= 1.
+\begin{frame}{What improves when gradients are noisy?}
+\small
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\textbf{\pearlref{7}{PEARL-SGD, Theorem 3.4}.}
+\quad (CVX), (SM), (BV), (QSM), (SCO)
+\[
+\mathbb E\norm{x_{\tau R}-\xs}^2
+\le (1-\gamma\tau\mu\zeta)^R\norm{x_0-\xs}^2
++\left(1+(\tau-1)\left((4+\sqrt3 q)\gamma\tau\Lmax+\frac{q}{2\tau}\right)\right)
+\frac{\gamma\sigma^2}{\mu\zeta}.
+\]
+\pearlref{8}{Remark.} For $q=\Lmax/\sqrt{\ell\mu}\le1$, the largest step is $\gamma=\Theta(1/(\ell\tau))$.
+\par
+The linear term barely changes. The noise term scales as
+$O\big(\frac1\tau+\frac{\Lmax}{\ell}\big)\frac{\sigma^2}{\ell\mu}$.
+
+\medskip
+\textbf{\dualref{5}{S-Dual-OHM, Theorem 4.1}.}
+\quad Assumptions 3.1--3.2, $0<\alpha\le2/\ell$, fixed batch $B$
+\[
+  \big(\mathbb E\norm{F(x_{N-1})}\big)^2
+  \le\mathbb E\norm{F(x_{N-1})}^2
+  \le\frac{4\norm{x_0-\xs}^2}{\alpha^2N^2}+\frac{6\sigma^2}{B}.
+\]
+\textbf{\dualref{7}{S-Dual-OHM, Theorem 4.5 (8)}.}
+\quad $\mu$-strongly monotone, $\alpha=1/\ell$, $0\le k<N$
+\[
+ \mathbb E\norm{F(x_k)}^2\le
+ \frac{8\ell^2\norm{x_0-\xs}^2}{N^2}
+ +\frac{64\ell^4}{\mu^2}e^{-k\mu/\ell}\norm{x_0-\xs}^2
+ +\frac{\ell}{\mu}\frac{4\sigma^2}{B}.
+\]
+At $\sigma=0$, PEARL's $(1-\mu/\ell)^R$ matches only the transient scale ($\tau=1$, $\gamma=1/\ell$).
+
+\smallskip
+{\small \href{https://arxiv.org/pdf/2201.11413\#page=6}{Park \& Ryu (2022)}. For a fixed contraction factor, Picard matches the worst-case exponent.\\
+\emph{[my reading, to be confirmed]}}
+
+\smallskip
+\textbf{Open question.} Can we combine both gains with stochastic gradients?
+\end{frame}
+
+% Part 2 placeholder
+\begin{frame}[plain]
+  \centering\Large Part 2: today's exploration
+\end{frame}
+\end{document}
