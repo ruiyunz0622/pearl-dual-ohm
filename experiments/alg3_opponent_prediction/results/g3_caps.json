@@ -1,0 +1,655 @@
+{
+  "seed": 767,
+  "checks": {
+    "M0_vs_reference": {
+      "passed": true,
+      "byte_identical_points": 36
+    },
+    "M1_vs_M2_tau1": {
+      "passed": true,
+      "byte_identical_points": 75
+    },
+    "matrix_vs_players": {
+      "passed": true,
+      "comparisons": 108,
+      "max_relative_error": 9.095741414054061e-16,
+      "tolerance": 1e-10
+    },
+    "stacked_vs_players": {
+      "passed": true,
+      "comparisons": 108,
+      "max_relative_error": 2.2336074515936924e-16
+    },
+    "relaxed_implementation": {
+      "M0_vs_reference": {
+        "passed": true,
+        "byte_identical_points": 36
+      },
+      "M1_vs_M2_tau1": {
+        "passed": true,
+        "byte_identical_points": 75
+      },
+      "matrix_vs_players": {
+        "passed": true,
+        "comparisons": 108,
+        "max_relative_error": 9.095741414054061e-16,
+        "tolerance": 1e-10
+      },
+      "stacked_vs_players": {
+        "passed": true,
+        "comparisons": 108,
+        "max_relative_error": 7.971479293372356e-16
+      }
+    },
+    "original_replay": {
+      "verified_first_hits": 12,
+      "max_absolute_relative_residual_difference": 3.319098603815976e-18
+    },
+    "relaxed_replay": {
+      "verified_first_hits": 12,
+      "max_absolute_relative_residual_difference": 4.6040475848007495e-18
+    }
+  },
+  "comparisons": [
+    {
+      "original": {
+        "game": "G3",
+        "b": null,
+        "method": "M0",
+        "tau": 1,
+        "L": 100.3759702845749,
+        "L_max": 100.00000000000004,
+        "min_stride": 9.962543795740256e-07,
+        "cap": 0.009999999999999995,
+        "stable_stride": 0.009999999999999995,
+        "edge_upper": null,
+        "cap_limited": true,
+        "rounds": 384,
+        "best_stride": 0.009999999999999995,
+        "contraction": 0.9723762718950385,
+        "local_steps": 384,
+        "ties": 1,
+        "counts": {
+          "reached": 63,
+          "not reached": 19,
+          "diverged": 0
+        }
+      },
+      "relaxed": {
+        "game": "G3",
+        "b": null,
+        "method": "M0",
+        "tau": 1,
+        "L": 100.3759702845749,
+        "L_max": 100.00000000000004,
+        "min_stride": 9.962543795740256e-07,
+        "cap": 0.019999999999999987,
+        "stable_stride": 0.019999999999999987,
+        "edge_upper": null,
+        "cap_limited": true,
+        "rounds": 206,
+        "best_stride": 0.019104732779647558,
+        "contraction": 0.9459220029258714,
+        "local_steps": 206,
+        "ties": 1,
+        "counts": {
+          "reached": 64,
+          "not reached": 18,
+          "diverged": 0
+        }
+      },
+      "pooled_original_rounds": 384,
+      "pooled_relaxed_rounds": 206
+    },
+    {
+      "original": {
+        "game": "G3",
+        "b": null,
+        "method": "M1",
+        "tau": 1,
+        "L": 100.3759702845749,
+        "L_max": 100.00000000000004,
+        "min_stride": 9.962543795740256e-07,
+        "cap": 0.009999999999999995,
+        "stable_stride": 0.009999999999999995,
+        "edge_upper": null,
+        "cap_limited": true,
+        "rounds": 367,
+        "best_stride": 0.009999999999999995,
+        "contraction": 0.9696586794250649,
+        "local_steps": 367,
+        "ties": 1,
+        "counts": {
+          "reached": 63,
+          "not reached": 19,
+          "diverged": 0
+        }
+      },
+      "relaxed": {
+        "game": "G3",
+        "b": null,
+        "method": "M1",
+        "tau": 1,
+        "L": 100.3759702845749,
+        "L_max": 100.00000000000004,
+        "min_stride": 9.962543795740256e-07,
+        "cap": 0.019999999999999987,
+        "stable_stride": 0.019999999999999987,
+        "edge_upper": null,
+        "cap_limited": true,
+        "rounds": 185,
+        "best_stride": 0.01948994187403941,
+        "contraction": 0.9392095285922565,
+        "local_steps": 185,
+        "ties": 2,
+        "counts": {
+          "reached": 64,
+          "not reached": 18,
+          "diverged": 0
+        }
+      },
+      "pooled_original_rounds": 367,
+      "pooled_relaxed_rounds": 185
+    },
+    {
+      "original": {
+        "game": "G3",
+        "b": null,
+        "method": "M2",
+        "tau": 1,
+        "L": 100.3759702845749,
+        "L_max": 100.00000000000004,
+        "min_stride": 9.962543795740256e-07,
+        "cap": 0.009999999999999995,
+        "stable_stride": 0.009999999999999995,
+        "edge_upper": null,
+        "cap_limited": true,
+        "rounds": 367,
+        "best_stride": 0.009999999999999995,
+        "contraction": 0.9696586794250649,
+        "local_steps": 367,
+        "ties": 1,
+        "counts": {
+          "reached": 63,
+          "not reached": 19,
+          "diverged": 0
+        }
+      },
+      "relaxed": {
+        "game": "G3",
+        "b": null,
+        "method": "M2",
+        "tau": 1,
+        "L": 100.3759702845749,
+        "L_max": 100.00000000000004,
+        "min_stride": 9.962543795740256e-07,
+        "cap": 0.019999999999999987,
+        "stable_stride": 0.019999999999999987,
+        "edge_upper": null,
+        "cap_limited": true,
+        "rounds": 185,
+        "best_stride": 0.01948994187403941,
+        "contraction": 0.9392095285922565,
+        "local_steps": 185,
+        "ties": 2,
+        "counts": {
+          "reached": 64,
+          "not reached": 18,
+          "diverged": 0
+        }
+      },
+      "pooled_original_rounds": 367,
+      "pooled_relaxed_rounds": 185
+    },
+    {
+      "original": {
+        "game": "G3",
+        "b": null,
+        "method": "M3",
+        "tau": 1,
+        "L": 100.3759702845749,
+        "L_max": 100.00000000000004,
+        "min_stride": 9.962543795740256e-07,
+        "cap": 0.009999999999999995,
+        "stable_stride": 0.009999999999999995,
+        "edge_upper": null,
+        "cap_limited": true,
+        "rounds": 368,
+        "best_stride": 0.009999999999999995,
+        "contraction": 0.9700598419174806,
+        "local_steps": 368,
+        "ties": 1,
+        "counts": {
+          "reached": 63,
+          "not reached": 19,
+          "diverged": 0
+        }
+      },
+      "relaxed": {
+        "game": "G3",
+        "b": null,
+        "method": "M3",
+        "tau": 1,
+        "L": 100.3759702845749,
+        "L_max": 100.00000000000004,
+        "min_stride": 9.962543795740256e-07,
+        "cap": 0.019999999999999987,
+        "stable_stride": 0.019999999999999987,
+        "edge_upper": null,
+        "cap_limited": true,
+        "rounds": 186,
+        "best_stride": 0.01948994187403941,
+        "contraction": 0.9400990724801424,
+        "local_steps": 186,
+        "ties": 1,
+        "counts": {
+          "reached": 64,
+          "not reached": 18,
+          "diverged": 0
+        }
+      },
+      "pooled_original_rounds": 368,
+      "pooled_relaxed_rounds": 186
+    },
+    {
+      "original": {
+        "game": "G3",
+        "b": null,
+        "method": "M0",
+        "tau": 5,
+        "L": 100.3759702845749,
+        "L_max": 100.00000000000004,
+        "min_stride": 9.962543795740256e-07,
+        "cap": 0.04999999999999998,
+        "stable_stride": 0.04999999999999998,
+        "edge_upper": null,
+        "cap_limited": true,
+        "rounds": 123,
+        "best_stride": 0.04999999999999998,
+        "contraction": 0.919402394349385,
+        "local_steps": 615,
+        "ties": 1,
+        "counts": {
+          "reached": 65,
+          "not reached": 17,
+          "diverged": 0
+        }
+      },
+      "relaxed": {
+        "game": "G3",
+        "b": null,
+        "method": "M0",
+        "tau": 5,
+        "L": 100.3759702845749,
+        "L_max": 100.00000000000004,
+        "min_stride": 9.962543795740256e-07,
+        "cap": 0.09999999999999994,
+        "stable_stride": 0.09999999999999994,
+        "edge_upper": null,
+        "cap_limited": true,
+        "rounds": 122,
+        "best_stride": 0.0516505195646358,
+        "contraction": 0.9165291704141715,
+        "local_steps": 610,
+        "ties": 3,
+        "counts": {
+          "reached": 66,
+          "not reached": 16,
+          "diverged": 0
+        }
+      },
+      "pooled_original_rounds": 123,
+      "pooled_relaxed_rounds": 122
+    },
+    {
+      "original": {
+        "game": "G3",
+        "b": null,
+        "method": "M1",
+        "tau": 5,
+        "L": 100.3759702845749,
+        "L_max": 100.00000000000004,
+        "min_stride": 9.962543795740256e-07,
+        "cap": 0.04999999999999998,
+        "stable_stride": 0.04999999999999998,
+        "edge_upper": null,
+        "cap_limited": true,
+        "rounds": 73,
+        "best_stride": 0.04999999999999998,
+        "contraction": 0.8512953566766241,
+        "local_steps": 365,
+        "ties": 1,
+        "counts": {
+          "reached": 65,
+          "not reached": 17,
+          "diverged": 0
+        }
+      },
+      "relaxed": {
+        "game": "G3",
+        "b": null,
+        "method": "M1",
+        "tau": 5,
+        "L": 100.3759702845749,
+        "L_max": 100.00000000000004,
+        "min_stride": 9.962543795740256e-07,
+        "cap": 0.09999999999999994,
+        "stable_stride": 0.09999999999999994,
+        "edge_upper": null,
+        "cap_limited": true,
+        "rounds": 41,
+        "best_stride": 0.08831882855258653,
+        "contraction": 0.7401963467201557,
+        "local_steps": 205,
+        "ties": 2,
+        "counts": {
+          "reached": 66,
+          "not reached": 16,
+          "diverged": 0
+        }
+      },
+      "pooled_original_rounds": 73,
+      "pooled_relaxed_rounds": 41
+    },
+    {
+      "original": {
+        "game": "G3",
+        "b": null,
+        "method": "M2",
+        "tau": 5,
+        "L": 100.3759702845749,
+        "L_max": 100.00000000000004,
+        "min_stride": 9.962543795740256e-07,
+        "cap": 0.04999999999999998,
+        "stable_stride": 0.04999999999999998,
+        "edge_upper": null,
+        "cap_limited": true,
+        "rounds": 73,
+        "best_stride": 0.04999999999999998,
+        "contraction": 0.8545293284128546,
+        "local_steps": 365,
+        "ties": 1,
+        "counts": {
+          "reached": 65,
+          "not reached": 17,
+          "diverged": 0
+        }
+      },
+      "relaxed": {
+        "game": "G3",
+        "b": null,
+        "method": "M2",
+        "tau": 5,
+        "L": 100.3759702845749,
+        "L_max": 100.00000000000004,
+        "min_stride": 9.962543795740256e-07,
+        "cap": 0.09999999999999994,
+        "stable_stride": 0.08315007759359924,
+        "edge_upper": 0.08316592942020821,
+        "cap_limited": false,
+        "rounds": 53,
+        "best_stride": 0.06870277169334987,
+        "contraction": 0.7968612779602482,
+        "local_steps": 265,
+        "ties": 1,
+        "counts": {
+          "reached": 58,
+          "not reached": 17,
+          "diverged": 7
+        }
+      },
+      "pooled_original_rounds": 73,
+      "pooled_relaxed_rounds": 53
+    },
+    {
+      "original": {
+        "game": "G3",
+        "b": null,
+        "method": "M3",
+        "tau": 5,
+        "L": 100.3759702845749,
+        "L_max": 100.00000000000004,
+        "min_stride": 9.962543795740256e-07,
+        "cap": 0.04999999999999998,
+        "stable_stride": 0.04999999999999998,
+        "edge_upper": null,
+        "cap_limited": true,
+        "rounds": 73,
+        "best_stride": 0.04999999999999998,
+        "contraction": 0.851323699336419,
+        "local_steps": 365,
+        "ties": 1,
+        "counts": {
+          "reached": 65,
+          "not reached": 17,
+          "diverged": 0
+        }
+      },
+      "relaxed": {
+        "game": "G3",
+        "b": null,
+        "method": "M3",
+        "tau": 5,
+        "L": 100.3759702845749,
+        "L_max": 100.00000000000004,
+        "min_stride": 9.962543795740256e-07,
+        "cap": 0.09999999999999994,
+        "stable_stride": 0.09647974261844654,
+        "edge_upper": 0.09649813562775605,
+        "cap_limited": false,
+        "rounds": 47,
+        "best_stride": 0.07747159468318317,
+        "contraction": 0.781122299414821,
+        "local_steps": 235,
+        "ties": 1,
+        "counts": {
+          "reached": 59,
+          "not reached": 16,
+          "diverged": 7
+        }
+      },
+      "pooled_original_rounds": 73,
+      "pooled_relaxed_rounds": 47
+    },
+    {
+      "original": {
+        "game": "G3",
+        "b": null,
+        "method": "M0",
+        "tau": 20,
+        "L": 100.3759702845749,
+        "L_max": 100.00000000000004,
+        "min_stride": 9.962543795740256e-07,
+        "cap": 0.19999999999999993,
+        "stable_stride": 0.11431021565955322,
+        "edge_upper": 0.11433331961886736,
+        "cap_limited": false,
+        "rounds": 125,
+        "best_stride": 0.050067383958561446,
+        "contraction": 0.9185148398195584,
+        "local_steps": 2500,
+        "ties": 5,
+        "counts": {
+          "reached": 57,
+          "not reached": 17,
+          "diverged": 8
+        }
+      },
+      "relaxed": {
+        "game": "G3",
+        "b": null,
+        "method": "M0",
+        "tau": 20,
+        "L": 100.3759702845749,
+        "L_max": 100.00000000000004,
+        "min_stride": 9.962543795740256e-07,
+        "cap": 0.39999999999999974,
+        "stable_stride": 0.11433092769169786,
+        "edge_upper": 0.11435534781805506,
+        "cap_limited": false,
+        "rounds": 125,
+        "best_stride": 0.05313025596853129,
+        "contraction": 0.921299889108003,
+        "local_steps": 2500,
+        "ties": 3,
+        "counts": {
+          "reached": 54,
+          "not reached": 16,
+          "diverged": 12
+        }
+      },
+      "pooled_original_rounds": 125,
+      "pooled_relaxed_rounds": 125
+    },
+    {
+      "original": {
+        "game": "G3",
+        "b": null,
+        "method": "M1",
+        "tau": 20,
+        "L": 100.3759702845749,
+        "L_max": 100.00000000000004,
+        "min_stride": 9.962543795740256e-07,
+        "cap": 0.19999999999999993,
+        "stable_stride": 0.11593882194589546,
+        "edge_upper": 0.11596225507310734,
+        "cap_limited": false,
+        "rounds": 40,
+        "best_stride": 0.09167863957183307,
+        "contraction": 0.7452902248568403,
+        "local_steps": 800,
+        "ties": 2,
+        "counts": {
+          "reached": 60,
+          "not reached": 15,
+          "diverged": 7
+        }
+      },
+      "relaxed": {
+        "game": "G3",
+        "b": null,
+        "method": "M1",
+        "tau": 20,
+        "L": 100.3759702845749,
+        "L_max": 100.00000000000004,
+        "min_stride": 9.962543795740256e-07,
+        "cap": 0.39999999999999974,
+        "stable_stride": 0.11592913387213458,
+        "edge_upper": 0.11595389536191511,
+        "cap_limited": false,
+        "rounds": 39,
+        "best_stride": 0.09413375110995408,
+        "contraction": 0.7313028140717143,
+        "local_steps": 780,
+        "ties": 1,
+        "counts": {
+          "reached": 57,
+          "not reached": 15,
+          "diverged": 10
+        }
+      },
+      "pooled_original_rounds": 39,
+      "pooled_relaxed_rounds": 39
+    },
+    {
+      "original": {
+        "game": "G3",
+        "b": null,
+        "method": "M2",
+        "tau": 20,
+        "L": 100.3759702845749,
+        "L_max": 100.00000000000004,
+        "min_stride": 9.962543795740256e-07,
+        "cap": 0.19999999999999993,
+        "stable_stride": 0.08449868308020987,
+        "edge_upper": 0.0845013103266789,
+        "cap_limited": false,
+        "rounds": 54,
+        "best_stride": 0.06775034795660852,
+        "contraction": 0.8137684199038911,
+        "local_steps": 1080,
+        "ties": 2,
+        "counts": {
+          "reached": 55,
+          "not reached": 18,
+          "diverged": 9
+        }
+      },
+      "relaxed": {
+        "game": "G3",
+        "b": null,
+        "method": "M2",
+        "tau": 20,
+        "L": 100.3759702845749,
+        "L_max": 100.00000000000004,
+        "min_stride": 9.962543795740256e-07,
+        "cap": 0.39999999999999974,
+        "stable_stride": 0.08449982080251922,
+        "edge_upper": 0.08450259723661288,
+        "cap_limited": false,
+        "rounds": 54,
+        "best_stride": 0.06838040499048184,
+        "contraction": 0.8074276909652276,
+        "local_steps": 1080,
+        "ties": 2,
+        "counts": {
+          "reached": 53,
+          "not reached": 17,
+          "diverged": 12
+        }
+      },
+      "pooled_original_rounds": 54,
+      "pooled_relaxed_rounds": 54
+    },
+    {
+      "original": {
+        "game": "G3",
+        "b": null,
+        "method": "M3",
+        "tau": 20,
+        "L": 100.3759702845749,
+        "L_max": 100.00000000000004,
+        "min_stride": 9.962543795740256e-07,
+        "cap": 0.19999999999999993,
+        "stable_stride": 0.09702960865162176,
+        "edge_upper": 0.09704921991836304,
+        "cap_limited": false,
+        "rounds": 47,
+        "best_stride": 0.07944134683524522,
+        "contraction": 0.7667683152214668,
+        "local_steps": 940,
+        "ties": 1,
+        "counts": {
+          "reached": 56,
+          "not reached": 16,
+          "diverged": 10
+        }
+      },
+      "relaxed": {
+        "game": "G3",
+        "b": null,
+        "method": "M3",
+        "tau": 20,
+        "L": 100.3759702845749,
+        "L_max": 100.00000000000004,
+        "min_stride": 9.962543795740256e-07,
+        "cap": 0.39999999999999974,
+        "stable_stride": 0.09703544082310787,
+        "edge_upper": 0.09705616677866398,
+        "cap_limited": false,
+        "rounds": 47,
+        "best_stride": 0.07823111872832801,
+        "contraction": 0.7782232497842347,
+        "local_steps": 940,
+        "ties": 1,
+        "counts": {
+          "reached": 54,
+          "not reached": 14,
+          "diverged": 14
+        }
+      },
+      "pooled_original_rounds": 47,
+      "pooled_relaxed_rounds": 47
+    }
+  ]
+}

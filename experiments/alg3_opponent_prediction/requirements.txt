@@ -1,0 +1,8 @@
+# Python 3.13.12. See results/environment.json for the OS and thread settings.
+numpy==2.4.2
+matplotlib==3.10.8
+pillow==12.1.1
+ipykernel==7.2.0
+nbformat==5.10.4
+nbclient==0.10.4
+nbconvert==7.17.0
