@@ -147,14 +147,10 @@ It depends only on the product $\alpha\tau\le1/\ell$.\tabularnewline
 % E||x_k-y_{N-1}||^2 <= 2((1+\gamma)/(1-\gamma))^2 \gamma^{2k}||x_0-x^\star||^2
 %                        + 2\alpha^2\sigma^2/(B(1-\gamma^2)).
 % The slide shows the full residual bound (8) at \alpha=1/L.
-% 4. PEARL uses gamma for the local step. Dual-OHM uses L for our ell.
+% 4a. PEARL uses gamma for the local step. Dual-OHM uses L for our ell.
 % Theorem 3.4 as printed has q/(2 tau). The remark further assumes q <= 1.
 \begin{frame}{Can PEARL and Dual-OHM combine their gains with noise?}
 \small
-\setlength{\abovedisplayskip}{2pt}
-\setlength{\belowdisplayskip}{3pt}
-\setlength{\abovedisplayshortskip}{2pt}
-\setlength{\belowdisplayshortskip}{3pt}
 \textbf{\pearlref{7}{PEARL-SGD, Theorem 3.4}.}
 \quad (CVX), (SM), (BV), (QSM), (SCO)
 \[
@@ -166,7 +162,7 @@ It depends only on the product $\alpha\tau\le1/\ell$.\tabularnewline
 \pearlref{8}{Remark.} For $q=\Lmax/\sqrt{\ell\mu}\le1$, $\gamma_{\max}\tau=\Theta(1/\ell)$.
 The noise term is $O\big(\frac1\tau+\frac{\Lmax}{\ell}\big)\frac{\sigma^2}{\ell\mu}$.
 
-\smallskip
+\bigskip
 \textbf{\dualref{5}{S-Dual-OHM, Theorem 4.1}.}
 \quad Assumptions 3.1--3.2, $0<\alpha\le2/\ell$, fixed batch $B$
 \[
@@ -174,24 +170,36 @@ The noise term is $O\big(\frac1\tau+\frac{\Lmax}{\ell}\big)\frac{\sigma^2}{\ell\
   \le\mathbb E\norm{F(x_{N-1})}^2
   \le\frac{4\norm{x_0-\xs}^2}{\alpha^2N^2}+\frac{6\sigma^2}{B}.
 \]
-% E2, left panel only. The source is 864 by 324 bp at 170 dpi.
-\begin{columns}[onlytextwidth,c]
-\begin{column}{.61\linewidth}
-\textbf{\dualref{7}{S-Dual-OHM, Theorem 4.5 (8)}.} With strong
-monotonicity, $\alpha=1/\ell$, $0\le k<N$, $e_0=\norm{x_0-\xs}$,
-\[
- \mathbb E\norm{F(x_k)}^2 \le
- \left(\frac{8\ell^2}{N^2}+\frac{64\ell^4}{\mu^2}e^{-k\mu/\ell}\right)e_0^2
- +\frac{4\ell\sigma^2}{\mu B}.
-\]
-At $\sigma=0$, PEARL's $(1-\mu/\ell)^R$ matches the
-transient scale ($\tau=1$, $\gamma=1/\ell$).
+\end{frame}
 
-\smallskip
-\href{https://arxiv.org/pdf/2201.11413\#page=6}{Park \& Ryu (2022)}. For a fixed contraction factor,
-Picard matches the exponent. \emph{[my reading, to be confirmed]}
+% 4b. The comparison is between upper bounds at one local step.
+\begin{frame}{Without noise: the same speed}
+\small
+\textbf{\dualref{7}{S-Dual-OHM, Theorem 4.5 (8)}.}
+$\mu$-strongly monotone $F$, $\alpha=1/\ell$, $0\le k<N$, $e_0=\norm{x_0-\xs}$.
+\[
+ \mathbb E\norm{F(x_k)}^2\le
+ \biggl(
+ \underbrace{\frac{8\ell^2}{N^2}}_{\text{final accuracy, fixed by }N}
+ +
+ \underbrace{\frac{64\ell^4}{\mu^2}e^{-k\mu/\ell}}_{\text{decays as we run}}
+ \biggr)e_0^2
+ +\underbrace{\frac{4\ell\sigma^2}{\mu B}}_{\text{noise}}.
+\]
+\medskip
+\begin{columns}[onlytextwidth,c]
+\begin{column}{.58\linewidth}
+\textbf{PEARL} at $\tau=1$ and $\gamma=1/\ell$
+\[
+ \sigma=0:\quad (1-\mu/\ell)^R\le e^{-R\mu/\ell}.
+\]
+\textbf{Same exponential scale.}
+
+\medskip
+Algorithm~2 has no faster guarantee here. Its bound adds a term set by the horizon $N$.
 \end{column}
-\begin{column}{.38\linewidth}
+% E2, left panel only. The source is 864 by 324 bp at 170 dpi.
+\begin{column}{.40\linewidth}
 \centering
 \includegraphics[width=\linewidth,trim=0 0 426bp 29bp,clip]{e2_fixed_game_window.png}
 \end{column}
@@ -474,5 +482,10 @@ Full prediction & 0.58 & 0.58 & 0.58\\
 \bottomrule
 \end{tabular}
 \end{center}
+\end{frame}
+
+\begin{frame}{Backup: contractive maps}
+\href{https://arxiv.org/pdf/2201.11413\#page=6}{Park \& Ryu (2022)}. For a fixed contraction factor,
+Picard matches the exponent. \emph{[my reading, to be confirmed]}
 \end{frame}
 \end{document}
