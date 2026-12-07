@@ -331,25 +331,32 @@ The last rule always predicts 80\% of the opponent's previous move.
 \end{tabular}
 \end{frame}
 
-% 9. At one step, 24,886 / 263 = 94.62. Full prediction takes 34 then 43.
-% Matched G4 at 20 steps: 26,268 versus 556. The baseline is rounded to tens.
+% 9. Five local steps. PEARL takes 24,883 / 263 = 94.61 times as many rounds.
 \begin{frame}{Experiment 1: guessing the opponents reduces rounds}
-\centering
-\makebox[\linewidth][c]{\includegraphics[width=1.075\linewidth]{fig1_rotation.png}}
+\small
+\textbf{Two-player rotation game.}\quad $f_1=\tfrac12 u^2+buv$, \quad $f_2=\tfrac12 v^2-buv$.\\
+Own curvature $1$. Coupling strength $b=1,3,10,30,100$. Five local steps per round.
 
-\medskip
-\raggedright\small
-At one step, coupling $3\to30$ raises rounds $95\times$ for PEARL and $1.26\times$ for full prediction.\\[3pt]
-At coupling 100, more steps slow Ghost down. Full prediction stays near 50 rounds.\\[3pt]
-PEARL's game (G4), 20 steps. Full prediction cuts the count from about 26,270 to 556.
+\smallskip
+\makebox[\linewidth][c]{\includegraphics[width=1.045\linewidth]{fig1_rotation_tau5.png}}
+
+\smallskip
+As $b$ rises tenfold from 3 to 30, PEARL needs about 100 times as many rounds.\\[2pt]
+Ghost's round count grows more slowly. Full prediction stays near 50 at strong coupling.\\[2pt]
+On PEARL's five-player quadratic game ($\tau=5$), full prediction cuts rounds from 26,268 to 559.
 \end{frame}
 
 % 10. Relaxed G3 search, alpha < 2/L_max. Only Ghost improves from five to twenty.
 \begin{frame}{Experiment 2: more local steps reduce rounds further}
+\small
+\textbf{Two-player quadratic game.} 10 variables each. Own curvatures span 1 to 100 (flat to steep).\\
+Coupling strengths range from 1 to 10. Only the number of local steps changes.
+
+\smallskip
 \centering
 \makebox[\linewidth][c]{\includegraphics[width=1.075\linewidth]{fig2_local_steps.png}}
 
-\medskip
+\smallskip
 \raggedright\small
 PEARL takes $206\to122\to125$ rounds. Prediction drops from 185--186 to 39--54 rounds.\\[3pt]
 Going from 5 to 20 local steps saves at most two more rounds.\\[3pt]
@@ -357,21 +364,25 @@ Ghost beats full prediction at 5 and 20 steps here. No rule wins everywhere.
 \end{frame}
 
 % 11
-\begin{frame}{Limits and questions}
-\textbf{Limits}
+\begin{frame}{Limitations and plan for the final paper}
+\textbf{Limitations}
 \begin{itemize}
-\item Quadratic games only. One random draw each for G3 and G4.
-\item We have no general convergence proof for these prediction rules.
-\item The Ghost ramp follows our reading of the pseudocode.
+\item We tested only quadratic games.
+\item We used one random draw for each of two games.
+\item We have no convergence proof yet for full prediction with local steps.
 \end{itemize}
-\bigskip
-\textbf{Questions}
+
+\medskip
+\textbf{Plan for the final paper}
 \begin{enumerate}
-\setlength{\itemsep}{7pt}
-\item Where should we look for a Dual-OHM gain, with stochastic gradients or without strong monotonicity?
-\item Should we pursue opponent prediction for the paper due on the 15th, or keep it for discussion?
-\item Which problem class would you accept for the paper?
+\setlength{\itemsep}{5pt}
+\item Test more randomly generated games and one non-quadratic game.
+\item Prove convergence of full prediction with several local steps, starting with self-quadratic games and an explicit condition on the step count $\tau$.
+\item Combine PEARL and Dual-OHM with noisy gradients.
 \end{enumerate}
+
+\medskip
+\textbf{Algorithm 2 remains our result without strong monotonicity.}
 \end{frame}
 
 % Backup slides for questions

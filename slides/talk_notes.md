@@ -42,15 +42,15 @@ We give each method its best tested step size and count rounds until the combine
 
 ## 9. Experiment 1: guessing the opponents reduces rounds
 
-In the first panel, raising coupling from three to thirty costs PEARL about 95 times as many rounds, while full prediction needs about a quarter more. At the strongest coupling, more steps slow Ghost down, while full prediction stays near 50 rounds. On the PEARL paper’s game with twenty local steps, full prediction cuts the count from about 26,270 to 556.
+We hold each player’s own curvature at one and take five local steps per round. As coupling goes from three to thirty, PEARL needs about a hundred times as many rounds, while Ghost grows much more slowly and full prediction stays near fifty at strong coupling. On the PEARL paper’s five-player quadratic game, full prediction cuts the count from 26,268 to 559 rounds, again with five local steps.
 
 ## 10. Experiment 2: more local steps reduce rounds further
 
-Going from one to five local steps saves rounds for every method. Going from five to twenty saves Ghost just two more rounds, and the other methods save none. Ghost beats full prediction at five and twenty steps here, so no single rule wins everywhere.
+Each player has ten variables, with curvatures from one to a hundred and coupling strengths from one to ten. We keep the game fixed and change only the number of local steps. Going from one to five helps every method, but going from five to twenty saves Ghost just two more rounds and the other methods none.
 
-## 11. Limits and questions
+## 11. Limitations and plan for the final paper
 
-We tested only quadratics, used one draw each for G3 and G4, and followed our reading of Ghost without a general proof for these rules. Should we look for a Dual-OHM gain with noisy gradients or without strong monotonicity? For the paper due on the 15th, should we pursue opponent prediction or keep it for discussion, and what class of games would you accept?
+We tested only quadratics, used one random draw for each of two games, and still lack a convergence proof for full prediction with local steps. For the final paper, we plan to test more random games and a non-quadratic game, prove convergence for self-quadratic games with an explicit condition on the local step count, and combine PEARL and Dual-OHM with noisy gradients. Algorithm 2 remains our result without strong monotonicity.
 
 ## Backup 1. Local gradient work in G3
 
