@@ -24,29 +24,29 @@ PEARL reduces part of the noise term with more local steps, and Dual-OHM keeps i
 
 Without noise, more local steps can save rounds if players can safely move farther before they communicate. With weak coupling, old opponent positions barely affect the gradient, and today we explore whether predicting those positions can also reduce the error. Local steps can average out random noise, but averaging alone cannot remove the bias from player drift.
 
-## 6. Related work: what is known, what is open?
+## 6. What others have done
 
-PEARL and Decoupled SGDA keep opponents fixed, while Ghost updates a prediction at each step without a proof in that paper. Cevher and Vũ prove convergence for a particular one-step split, and Luo and coauthors use regularized local solves with two exchanges per iteration. With several local gradient steps, how much should we predict?
+PEARL and Decoupled SGDA assume the opponents stand still, and their savings rely on noise or weak interaction. Cevher and Vũ prove a one-step prediction rule, Ghost tests several steps without a proof, and Luo and coauthors need extra work and two exchanges. If we take several local steps, how far ahead should we guess?
 
 ## 7. One family: where are the opponents frozen?
 
 Suppose the opponent just moved from ten to fourteen. PEARL uses fourteen at every step, while full prediction goes straight to eighteen and stays there. In our reading of Ghost, we move the prediction before each step, so we use fifteen, sixteen, seventeen and eighteen.
 
-## 8. Does the amount of prediction matter? The simplest check
+## 8. A first check: two players chasing each other
 
-In the pure bilinear game, a constant prediction has to exceed one half, and the stride must stay below the threshold. The Ghost ramp acts like a constant that approaches one half, so its threshold drops as we add steps. Full prediction keeps the same threshold in all three cases.
+One player tries to lower the product and the other tries to raise it, so they chase each other around zero. PEARL spirals out for any positive move, while full prediction keeps the same safety limit as we add steps. Ghost gets closer to predicting half a move on average, and half or less is never enough in this game.
 
-## 9. Experiment A: design
+## 9. Two experiments, one for each meaning of “acceleration”
 
-We count rounds until the residual falls to one millionth of its starting value, using the best step size we tested for each method, game and local step count. We vary the strength of rotation, test a wide range of own curvatures and use the five-player game from PEARL. We matched PEARL and the bilinear thresholds, and an independent implementation reproduced all 90 original first-hit counts.
+We give each method its best tested step size and count rounds until the combined gradients shrink to one millionth of their starting size. First we hold the local step count fixed and make the players affect each other more strongly. Then we keep the same bowls with steep and flat directions and ask whether more local steps save rounds.
 
-## 10. Result A: prediction reduces rounds
+## 10. Experiment 1: guessing the opponents reduces rounds
 
-As the rotation gets stronger, PEARL needs many more rounds, and at the strongest coupling it misses the target within the budget. In the five-player game with twenty local steps, full prediction cuts the count from 26,268 to 556 and allows a larger stable stride.
+In the first panel, raising coupling from three to thirty costs PEARL about 95 times as many rounds, while full prediction needs about a quarter more. At the strongest coupling, more steps slow Ghost down, while full prediction stays near 50 rounds. On the PEARL paper’s game with twenty local steps, full prediction cuts the count from about 26,270 to 556.
 
-## 11. Results B and C: local steps and prediction rules
+## 11. Experiment 2: more local steps reduce rounds further
 
-In G3, moving from one to five steps helps every method, but going from five to twenty saves only two rounds for Ghost and none for the others. With strong rotation, Ghost goes from 51 rounds to 4,240 while full prediction stays near 50. No rule wins everywhere, and full prediction stays within 39 percent of the best at each local step count in these games.
+Going from one to five local steps saves rounds for every method. Going from five to twenty saves Ghost just two more rounds, and the other methods save none. Ghost beats full prediction at five and twenty steps here, so no single rule wins everywhere.
 
 ## 12. Limits and questions
 
@@ -63,3 +63,11 @@ This table uses the original step limit, so the G3 counts differ from the relaxe
 ## Backup 3. Rounds on the PEARL quadratic game (G4)
 
 Compare methods across a single row to hold the local step count fixed. The constant rule at 0.8 takes the fewest rounds in each row.
+
+## Backup 4. How far can each player safely move?
+
+Here the only thing that matters about the guesses is their average. Ghost approaches half a move as we take more steps, while full prediction always guesses one whole move. The table rounds the limits, so use the strict inequality for an exact check.
+
+## Backup 5. How we counted rounds
+
+We tried 82 step sizes for each comparison and allowed up to 200,000 rounds per trial. We relaxed the step limit only for the bowl game, and an independent implementation matched all 90 successful runs in the original search. At twenty local steps on the PEARL game, the exact counts are 26,268 and 556.

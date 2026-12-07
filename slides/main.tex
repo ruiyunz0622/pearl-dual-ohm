@@ -235,35 +235,35 @@ Averaging reduces zero-mean noise. It does not remove the systematic bias of pla
 % 6. Cevher and Vu, (3.2), A=0, (3.3) and Theorem 3.3. The interpretation
 % requires B to depend only on opponents and C only on the player's own block.
 % DM-SP, Theorem 1, controls a convex-concave saddle gap, not our residual.
-\begin{frame}{Related work: what is known, what is open?}
+\begin{frame}{What others have done}
 \small
-\begin{tabular}{@{}p{.272\linewidth}p{.304\linewidth}p{.354\linewidth}@{}}
+\begin{tabular}{@{}p{.263\linewidth}p{.348\linewidth}p{.32\linewidth}@{}}
 \toprule
-\textbf{Method} & \textbf{Opponent information} & \textbf{What is known?}\\
+\textbf{Who} & \textbf{In plain words} & \textbf{What is missing}\\
 \midrule
 \addlinespace[4pt]
 \raggedright \pearlref{8}{PEARL-SGD} and\newline
-\href{https://arxiv.org/pdf/2501.14652\#page=7}{Decoupled SGDA} &
-\raggedright Keep opponents at $s_p^{-i}$ for $\tau$ local steps. &
-\raggedright Gains with noise for PEARL, or without noise under weak coupling for Decoupled SGDA.\tabularnewline
+\href{https://arxiv.org/pdf/2501.14652\#page=7}{Decoupled SGDA} (2025) &
+\raggedright Players take several local steps assuming their opponents stand still. &
+\raggedright The proven savings rely on noise or on players barely affecting each other.\tabularnewline
 \addlinespace[6pt]
 \raggedright \href{https://arxiv.org/pdf/1908.05912\#page=8}{Cevher \& V\~u (2020)} &
-\raggedright One step. Reflect only the coupling at $2x_k-x_{k-1}$. &
-\raggedright Convergence for a monotone Lipschitz coupling and a cocoercive self term.\tabularnewline
+\raggedright Before stepping, guess where the opponent will be next. &
+\raggedright Their proof covers one step per round.\tabularnewline
 \addlinespace[6pt]
-\raggedright \href{https://arxiv.org/pdf/2501.14652\#page=43}{Ghost-SGDA}\newline (Decoupled, App.\ G) &
-\raggedright Update the prediction at each local step. &
-\raggedright Heuristic with experiments but no proof in the paper.\tabularnewline
+\raggedright \href{https://arxiv.org/pdf/2501.14652\#page=43}{Ghost-SGDA (2025)} &
+\raggedright Update the guess at each local step. &
+\raggedright The paper reports experiments but gives no proof for Ghost.\tabularnewline
 \addlinespace[6pt]
 \raggedright \href{https://arxiv.org/pdf/2605.18604\#page=9}{Luo, Rodomanov \& Stich (2026)} &
-\raggedright Regularized local solves and two exchanges per iteration. &
-\raggedright Coupling controls the communication bound for the saddle gap.\tabularnewline
+\raggedright The round count can depend only on how strongly players affect each other. &
+\raggedright Players solve extra problems and exchange information twice per iteration.\tabularnewline
 \addlinespace[4pt]
 \bottomrule
 \end{tabular}
 
 \bigskip
-\textbf{Our question.} How much should we predict as the local step count $\tau$ grows?
+\textbf{Open question.} With several local steps, how far ahead should we guess?
 \end{frame}
 
 % 7. Our reading of Appendix G accumulates one increment before each gradient.
@@ -297,86 +297,87 @@ Full prediction & $\theta_j=1$ & 18 & 18 & 18 & 18 \\
 \small In our reading of Ghost, the prediction advances before each gradient step.
 \end{frame}
 
-% 8. Strict stability means that both characteristic roots lie inside the unit disk.
-\begin{frame}{Does the amount of prediction matter? The simplest check}
-\textbf{G1.} Pure bilinear game $\displaystyle\min_u\max_v b\,u v$,\qquad
-$\beta=\alpha\tau |b|>0$.
+% 8. The strict limits in the table are rounded to two decimal places.
+\begin{frame}{A first check: two players chasing each other}
+\small
+In $\min_u\max_v uv$, one player varies $u$ to lower the product. The other varies $v$ to raise it.
 
-\medskip
-For constant $\theta\ge0$, the iterates converge to zero from every start if and only if
-\[
- \theta>\tfrac12
- \qquad\text{and}\qquad
- \beta^2<\frac{2\theta-1}{(2\theta+1)\theta^2}.
-\]
-The Ghost ramp acts like $\displaystyle\theta=\frac{\tau+1}{2\tau}\longrightarrow\frac12$.
+\smallskip
+This is pure rotation. Above the safe limit, the players spiral away from zero.
 
-\medskip
 \begin{center}
+\textbf{Largest safe move per round (larger is better)}\\[4pt]
 \begin{tabular}{@{}lccc@{}}
 \toprule
-\textbf{Stability threshold for $\beta$} & $\tau=1$ & $\tau=5$ & $\tau=20$\\
+Local steps per round ($\tau$) & $\tau=1$ & $\tau=5$ & $\tau=20$\\
 \midrule
-PEARL & None & None & None\\[3pt]
-Ghost ramp & 0.577 & 0.503 & 0.297\\[3pt]
-Full prediction & 0.577 & 0.577 & 0.577\\
+PEARL & Never safe & Never safe & Never safe\\[3pt]
+Ghost ramp & 0.58 & 0.50 & 0.30\\[3pt]
+Full prediction & 0.58 & 0.58 & 0.58\\
 \bottomrule
 \end{tabular}
 \end{center}
-\small Hand derivation, checked numerically in G1. This game has no own curvature.
-\end{frame}
+More local steps shrink the safe range for Ghost. Full prediction keeps the same range.
 
-% 9. Experiment A, commit 7a90411. Replay uses the selected strides, not a new search.
-\begin{frame}{Experiment A: design}
-How many rounds until $\displaystyle\frac{\norm{F(s_R)}}{\norm{F(s_0)}}\le10^{-6}$?
-\quad $\tau\in\{1,5,20\}$.
+\smallskip
+With many steps, Ghost predicts about half the opponent's last move on average.
+Predicting half or less is never safe here.
 
 \medskip
-Each method uses its best tested step size for each game and $\tau$.
+{\scriptsize
+Move $\beta=\alpha\tau|b|$, step size $\alpha$, coupling $b=1$. For a fixed prediction fraction $\theta>1/2$, the move is safe\\
+exactly when $0<\beta^2<(2\theta-1)/[(2\theta+1)\theta^2]$. Rounded limits, derived by hand and checked numerically.\par}
+\end{frame}
+
+% 9. The two main experiments are G2 and G3 from Experiment A, commit 7a90411.
+\begin{frame}{Two experiments, one for each meaning of \textquotedblleft acceleration\textquotedblright}
+We count rounds until the players' combined gradients shrink to one millionth ($10^{-6}$) of their starting size. Each method uses its best tested step size.
 
 \bigskip
-\textbf{Methods}\quad PEARL, Ghost ramp, full prediction and constant $\theta=0.8$.
+\textbf{Methods}\quad PEARL, Ghost ramp, full prediction and constant 0.8.\\
+The last rule always predicts 80\% of the opponent's previous move.
 
 \bigskip
-\begin{tabular}{@{}ll@{}}
-\textbf{G2} & Rotation with coupling $b\in\{1,3,10,30,100\}$\\[5pt]
-\textbf{G3} & Own curvature ranges from $1$ to $100$\\[5pt]
-\textbf{G4} & The five-player quadratic game from \pearlref{9}{PEARL-SGD}
+\begin{tabular}{@{}p{.217\linewidth}p{.265\linewidth}p{.446\linewidth}@{}}
+\toprule
+\textbf{Experiment} & \textbf{Question} & \textbf{What changes?}\\
+\midrule
+\addlinespace[6pt]
+\raggedright 1. Rotation &
+\raggedright Faster per round? &
+\raggedright Keep the local step count fixed. Make the players affect each other more strongly.\tabularnewline
+\addlinespace[9pt]
+\raggedright 2. Bowls (G3) &
+\raggedright Communication advantage? &
+\raggedright Keep the same bowls with steep and flat directions. Increase local steps from 1 to 5 to 20.\tabularnewline
+\addlinespace[6pt]
+\bottomrule
 \end{tabular}
-
-\bigskip
-\textbf{Checks}\quad Exact PEARL match and agreement with the G1 thresholds.
-
-\smallskip
-An independent implementation reproduced all 90 original first-hit counts.
 \end{frame}
 
-% 10. Both G4 values use tau=20. The measured strides are 0.004083255
-% and 0.03715904, with ell = 515.854 and L_c = 15.665 on this draw.
-\begin{frame}{Result A: prediction reduces rounds}
+% 10. At one step, 24,886 / 263 = 94.62. Full prediction takes 34 then 43.
+% Matched G4 at 20 steps: 26,268 versus 556. The baseline is rounded to tens.
+\begin{frame}{Experiment 1: guessing the opponents reduces rounds}
 \centering
-\makebox[\linewidth][c]{\includegraphics[width=1.075\linewidth]{fig1_g2_rounds.png}}
+\makebox[\linewidth][c]{\includegraphics[width=1.075\linewidth]{fig1_rotation.png}}
 
 \medskip
-\small\makebox[\linewidth][c]{G4 ($\tau=20$). PEARL $\to$ full prediction, $26{,}268\to556$ rounds, max stable stride $2.11/\ell\to0.58/L_c$.}
+\raggedright\small
+At one step, coupling $3\to30$ raises rounds $95\times$ for PEARL and $1.26\times$ for full prediction.\\[3pt]
+At coupling 100, more steps slow Ghost down. Full prediction stays near 50 rounds.\\[3pt]
+PEARL's game (G4), 20 steps. Full prediction cuts the count from about 26,270 to 556.
 \end{frame}
 
-% 11. G3 only, relaxed cap. Each group uses the original 82-point search budget.
-% In order PEARL / Ghost / full prediction / 0.8, the three groups are
-% 206/185/185/186, 122/41/53/47 and 125/39/54/47.
-\begin{frame}{Results B and C: local steps and prediction rules}
+% 11. Relaxed G3 search, alpha < 2/L_max. Only Ghost improves from five to twenty.
+\begin{frame}{Experiment 2: more local steps reduce rounds further}
 \centering
-G3. Rounds versus local steps with $\alpha<2/\Lmax$.
+\makebox[\linewidth][c]{\includegraphics[width=1.075\linewidth]{fig2_local_steps.png}}
 
-\smallskip
-\includegraphics[width=\linewidth]{fig2_g3_rounds.png}
-
-\smallskip
-\small
-G2 ($b=100$). Ghost took $51\to999\to4{,}240$ rounds, full prediction $51\to50\to54$.
-
-\smallskip
-No rule won everywhere. Full prediction stayed within 39\% of the best at each $\tau$ in G2--G4.
+\medskip
+\raggedright\small
+PEARL takes $206\to122\to125$ rounds. Prediction drops from 185--186 to 39--54 rounds.\\[3pt]
+Going from 5 to 20 local steps saves at most two more rounds.\\[3pt]
+Ghost beats full prediction at 5 and 20 steps here. No rule wins everywhere.
 \end{frame}
 
 % 12
@@ -443,5 +444,51 @@ $\tau$ & PEARL & Ghost ramp & Full prediction & Constant $\theta=0.8$ \\
 \addlinespace[4pt]
 \bottomrule
 \end{tabular}
+\end{frame}
+
+\begin{frame}{Backup: how far can each player safely move?}
+\small
+In $\min_u\max_v b\,uv$, $u$ and $v$ are the two players' choices and $b$ sets the coupling.
+For step size $\alpha$ and $\tau$ local steps, the move per round is $\beta=\alpha\tau|b|$.
+
+\medskip
+Here each local update depends only on the opponent. Only the average predicted
+fraction $\theta$ of the opponent's last move matters.
+\[
+ \text{Ghost ramp:}\quad
+ \theta=\frac{1}{\tau}\sum_{j=1}^{\tau}\frac{j}{\tau}
+ =\frac{\tau+1}{2\tau}\longrightarrow\frac12,
+ \qquad\text{Full prediction:}\quad\theta=1 .
+\]
+For $\theta\ge0$ and $\beta>0$, both players approach zero from every start exactly when
+\[
+ \theta>\frac12
+ \qquad\text{and}\qquad
+ \beta^2<\frac{2\theta-1}{(2\theta+1)\theta^2}.
+\]
+Full prediction requires $\beta<1/\sqrt{3}\approx0.57735$.
+The exact boundary is excluded. We checked the formula numerically.
+\end{frame}
+
+\begin{frame}{Backup: how we counted rounds}
+\small
+The residual is the length of the players' combined gradients.
+We stop when it falls to one millionth of its initial value.
+
+\bigskip
+\begin{tabular}{@{}p{.24\linewidth}p{.68\linewidth}@{}}
+\toprule
+\textbf{Search} & 82 step sizes per method, game and local step count.
+Each trial had a limit of 200,000 rounds.\\[7pt]
+\textbf{Experiment 2} & We reran only the bowl game (G3). The step limit changed
+from $\alpha\le1/L_{\max}$ to $\alpha<2/L_{\max}$, where $\alpha$ is the step size
+and $L_{\max}=100$ is the steepest curvature.\\[7pt]
+\textbf{Checks} & We reproduced PEARL exactly and matched the rotation thresholds.
+An independent implementation matched all 90 original runs that reached the target.\\
+\bottomrule
+\end{tabular}
+
+\bigskip
+The PEARL paper's game (G4) took 26,268 rounds with PEARL and 556 with full prediction at 20 local steps.
 \end{frame}
 \end{document}
