@@ -20,6 +20,10 @@ First, can we reach the same accuracy in fewer rounds if we keep the number of l
 
 In PEARL, more local steps reduce part of the noise term, but the smaller step size largely cancels the gain in the linear term. With a fixed batch, Dual-OHM keeps its one-over-N-squared term alongside a noise floor, and under strong monotonicity only its transient has the same exponential scale as PEARL. Can we combine the two gains when gradients are noisy?
 
+## 5. A communication gain needs a long round to be safe
+
+Without noise, more local steps can save rounds if players can safely move farther before they communicate. With weak coupling, old opponent positions barely affect the gradient, and today we explore whether predicting those positions can also reduce the error. Local steps can average out random noise, but averaging alone cannot remove the bias from player drift.
+
 ## Part 2. Today's exploration
 
 That brings us to the second part of the talk. Let’s turn to what we explored today.

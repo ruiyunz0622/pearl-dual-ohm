@@ -194,6 +194,39 @@ At $\sigma=0$, PEARL's $(1-\mu/\ell)^R$ matches only the transient scale ($\tau=
 \textbf{Open question.} Can we combine both gains with stochastic gradients?
 \end{frame}
 
+% 5. Zindari et al., Theorem 4.1 and Corollary 4.4 (pp. 5 and 7).
+% In the noiseless weakly coupled regime, 4 kappa_c < 1 gives contraction
+% for sufficiently many local steps. The bound does not improve with every step.
+% Appendix G, Algorithm 4 (p. 43) presents Ghost-SGDA as a heuristic.
+\begin{frame}{A communication gain needs a long round to be safe}
+\small
+Without noise, larger $\tau$ saves rounds only if players can move farther despite player drift.
+
+\bigskip
+\begin{tabular}{@{}p{.235\linewidth}p{.407\linewidth}p{.29\linewidth}@{}}
+\toprule
+\textbf{Way} & \textbf{Why a long round is safe} & \textbf{Where} \\
+\midrule
+\addlinespace[4pt]
+\raggedright Weak coupling &
+\raggedright Stale opponent values have little effect on gradients. &
+\raggedright \href{https://arxiv.org/pdf/2501.14652\#page=5}{Decoupled SGDA}\tabularnewline
+\addlinespace[8pt]
+\raggedright Noise &
+\raggedright Local steps help by averaging noise, even without a longer stride. &
+\raggedright \pearlref{8}{PEARL-SGD}\tabularnewline
+\addlinespace[8pt]
+\raggedright Predict the opponents &
+\raggedright Prediction can reduce the error from stale opponent values. &
+\raggedright \href{https://arxiv.org/pdf/2501.14652\#page=43}{Ghost-SGDA} (heuristic)\newline Explored today\tabularnewline
+\addlinespace[4pt]
+\bottomrule
+\end{tabular}
+
+\bigskip
+Averaging reduces zero-mean noise. It does not remove the systematic bias of player drift.
+\end{frame}
+
 % Part 2 placeholder
 \begin{frame}[plain]
   \centering\Large Part 2: today's exploration
