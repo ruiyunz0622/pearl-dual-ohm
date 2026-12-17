@@ -38,7 +38,17 @@ At 5,000 exchanges the residuals depend strongly on the step size. The two right
 
 Local Dual-OHM has the smaller residual at the shared step. PEARL-GD with its original step has the smallest residual in every row. The three Local Dual-OHM results are below the theoretical upper bound of 53.36. The observed benefit of increasing the number of local steps is minimal here.
 
-### Check against Figure 2(a)
+### Comparing the two methods across communication budgets
+
+![Five-player residuals using the two theoretical step sizes](figures/five_player_rounds.png)
+
+[Figure 2 (PDF)](figures/five_player_rounds.pdf) · [All measured residuals](results/five_player_rounds.csv)
+
+Each player takes five local steps per round. PEARL-GD uses the step size in the original paper. Local Dual-OHM uses the step from Corollary 1. Each positive budget starts a fresh Local Dual-OHM run because its coefficients depend on the horizon. Both methods start from the same profile.
+
+PEARL-GD has the smaller residual at all 20 positive budgets from 250 through 5,000 rounds. At 5,000 rounds its residual is 4.73, compared with 18.90 for Local Dual-OHM. These endpoints are the first and last residuals in the middle row above.
+
+### Check against Figure 2(a) in the PEARL paper
 
 ![The six relative squared distance curves and their relative errors against the published values](figures/pearl_replication.png)
 
