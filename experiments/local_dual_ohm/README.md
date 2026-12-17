@@ -8,7 +8,9 @@ Each player updates its own action against the last broadcast. Local Dual-OHM re
 
 ![Fixed games, grid maxima and reference slopes](figures/rotation.png)
 
-For each of seven budgets, both methods take five steps per exchange with step size 1/320. Panel (a) fixes the initial point at (1, 0). The fastest falling curve reaches 2.15 × 10⁻⁵ and 9.11 × 10⁻¹⁰ at the last two budgets, below the plotting range. Panel (b) maximizes separately over 101 parameters and two unit starts. Dashed lines show reference slopes only.
+[Two-panel PDF](figures/rotation.pdf) · [Panel (b) only](figures/grid_maxima.pdf) · [Maximizing games and starts](results/maxima.csv)
+
+We extended the original seven budgets through 4,096 exchanges with runs at 8,192 and 16,384. The two methods use the same 101 games and two starts at every budget, with five steps per exchange and a step size of 1/320. Panel (a) fixes the initial point at (1, 0). The two fastest falling curves leave the plotting range at 2,048 and 16,384 rounds, respectively. The raw table retains those values. Panel (b) maximizes separately over 101 parameters and two unit starts. Dashed lines show reference slopes only.
 
 | Exchanges | PEARL-GD | Local Dual-OHM |
 |---:|---:|---:|
@@ -19,8 +21,10 @@ For each of seven budgets, both methods take five steps per exchange with step s
 | 1,024 | 0.10179 | 0.09739 |
 | 2,048 | 0.07158 | 0.05416 |
 | 4,096 | 0.05061 | 0.02886 |
+| 8,192 | 0.03582 | 0.01494 |
+| 16,384 | 0.02531 | 0.00763 |
 
-PEARL-GD leads at the four smaller budgets. Local Dual-OHM first leads at 1,024 exchanges. From 1,024 to 4,096 exchanges the two maxima fall by factors of 2.01 and 3.37, respectively. These are finite-grid observations. The maximum relative difference from the earlier 401-point grid is 0.209% at the four budgets available for comparison.
+PEARL-GD leads at the four smaller budgets. Local Dual-OHM leads at all five tested budgets from 1,024 onward. From 1,024 to 4,096 exchanges the two maxima fall by factors of 2.01 and 3.37, respectively. From 4,096 to 16,384 exchanges the corresponding factors are 2.00 and 3.78. Local Dual-OHM has a 69.84% smaller maximum at 16,384 exchanges. These are finite-grid observations. The maximum relative difference from the earlier 401-point grid is 0.209% at the four budgets available for comparison.
 
 ## 2. Five-player PEARL benchmark
 
